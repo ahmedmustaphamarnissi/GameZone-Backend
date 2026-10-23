@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,7 +14,7 @@ namespace Data_Access_Layer;
 
 public class FriendRequestsData : BaseData
 {
-    public FriendRequestsData(IConfiguration config) : base(config)
+    public FriendRequestsData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {
 
     }
@@ -73,7 +73,7 @@ public class FriendRequestsData : BaseData
         {
             userId = r.SenderId,
             userName = r.UserName,
-            userImage = r.Path,
+            userImage = ToFilebaseUrl(r.Path),
             requestDate = r.SendDate,
             friendRequestId = r.FriendRequestId,
             mutualFriendsCount = mutualCounts
@@ -165,6 +165,9 @@ public class FriendRequestsData : BaseData
             })
             .ToListAsync();
 
+        foreach (var f in friendRequests)
+            f.userImage = ToFilebaseUrl(f.userImage);
+
         return new GetFriendsDTO { friends = friendRequests, friendsCount = friendsCount };
     }
 
@@ -240,6 +243,9 @@ public class FriendRequestsData : BaseData
 
             })
             .ToListAsync();
+
+        foreach (var f in friendRequests)
+            f.userImage = ToFilebaseUrl(f.userImage);
 
         return new GetBlockedFriendsDto { blockedFriends = friendRequests, blockedFriendsCount = friendsCount };
     }
@@ -325,6 +331,9 @@ public class FriendRequestsData : BaseData
                                 : UsersRelationship.Pending
             })
             .ToListAsync();
+
+        foreach (var u in users)
+            u.userImage = ToFilebaseUrl(u.userImage);
 
         return new GetUsersDTO
         {
@@ -430,6 +439,9 @@ public class FriendRequestsData : BaseData
                                 : UsersRelationship.Pending
             })
             .ToListAsync();
+
+        foreach (var u in users)
+            u.userImage = ToFilebaseUrl(u.userImage);
 
         return new GetUsersDTO
         {
@@ -545,6 +557,9 @@ public class FriendRequestsData : BaseData
             })
             .ToListAsync();
 
+        foreach (var u in users)
+            u.userImage = ToFilebaseUrl(u.userImage);
+
         return users;
     }
 
@@ -585,30 +600,26 @@ public class FriendRequestsData : BaseData
             .Select(x => new FriendsActivitiesItem
             {
                 activityType = FriendsActivitiesTypes.Purchase,
-
                 userId = x.UserId,
                 userName = x.User.UserName,
-                userImage = x.User.Picture != null
-                    ? x.User.Picture.Path
-                    : null,
-
+                userImage = x.User.Picture != null ? x.User.Picture.Path : null,
                 gameId = x.GameId,
                 gameName = x.Game.GameName,
                 gameCover = x.Game.GamesVidsAndPictures
                     .Where(gv => gv.IsPrimary && !gv.Type)
                     .Select(gv => gv.Path)
                     .FirstOrDefault(),
-
                 companyName = x.Game.Company.CompanyName,
                 companyCover = x.Game.Company.LogoPath,
-
                 categories = x.Game.GameGenres
                     .Select(g => g.Genre.TypeName)
                     .ToList(),
-
                 createdAt = x.Date
             })
             .ToListAsync();
+
+        foreach (var p in purchases)
+            p.userImage = ToFilebaseUrl(p.userImage);
 
 
         // ============================================================
@@ -623,30 +634,26 @@ public class FriendRequestsData : BaseData
             .Select(x => new FriendsActivitiesItem
             {
                 activityType = FriendsActivitiesTypes.Wishlist,
-
                 userId = x.UserId,
                 userName = x.User.UserName,
-                userImage = x.User.Picture != null
-                    ? x.User.Picture.Path
-                    : null,
-
+                userImage = x.User.Picture != null ? x.User.Picture.Path : null,
                 gameId = x.GameId,
                 gameName = x.Game.GameName,
                 gameCover = x.Game.GamesVidsAndPictures
                     .Where(gv => gv.IsPrimary && !gv.Type)
                     .Select(gv => gv.Path)
                     .FirstOrDefault(),
-
                 companyName = x.Game.Company.CompanyName,
                 companyCover = x.Game.Company.LogoPath,
-
                 categories = x.Game.GameGenres
                     .Select(g => g.Genre.TypeName)
                     .ToList(),
-
                 createdAt = x.Date
             })
             .ToListAsync();
+
+        foreach (var w in wishlists)
+            w.userImage = ToFilebaseUrl(w.userImage);
 
 
         // ============================================================
@@ -661,12 +668,9 @@ public class FriendRequestsData : BaseData
             .Select(x => new FriendsActivitiesItem
             {
                 activityType = FriendsActivitiesTypes.Review,
-
                 userId = x.UserId,
                 userName = x.User.UserName,
-                userImage = x.User.Picture != null
-                    ? x.User.Picture.Path
-                    : null,
+                userImage = x.User.Picture != null ? x.User.Picture.Path : null,
 
                 gameId = x.GameId,
                 gameName = x.Game.GameName,
@@ -693,6 +697,8 @@ public class FriendRequestsData : BaseData
             })
             .ToListAsync();
 
+        foreach (var r in reviews)
+            r.userImage = ToFilebaseUrl(r.userImage);
 
         // ============================================================
         // 5. COMBINE IN MEMORY

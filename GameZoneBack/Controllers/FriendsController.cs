@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
+using Data_Access_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,10 +13,12 @@ namespace GameZoneBack.Controllers
     public class FriendsController : ControllerBase
     {
         private readonly IConfiguration _config;
+        private readonly IFileStorageService _fileStorage;
 
-        public FriendsController(IConfiguration config)
+        public FriendsController(IConfiguration config, IFileStorageService fileStorage)
         {
             _config = config;
+            _fileStorage = fileStorage;
         }
 
         [HttpGet("requests")]
@@ -32,7 +35,7 @@ namespace GameZoneBack.Controllers
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsFriendRequests(_config).GetFriendRequestsAsync(currentUserId ?? -1, pageSize, pageNumber);
+            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetFriendRequestsAsync(currentUserId ?? -1, pageSize, pageNumber);
             if (Data == null)
                 return BadRequest("Friend requests are not found");
             return Ok(Data);
@@ -52,7 +55,7 @@ namespace GameZoneBack.Controllers
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsFriendRequests(_config).PerformActionOnFriendRequest(currentUserId ?? -1, dto);
+            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).PerformActionOnFriendRequest(currentUserId ?? -1, dto);
             if (Data == null)
                 return BadRequest("can not perform action on friend request");
             return Ok(Data);
@@ -72,7 +75,7 @@ namespace GameZoneBack.Controllers
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsFriendRequests(_config).GetFriendAsync(currentUserId ?? -1, request);
+            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetFriendAsync(currentUserId ?? -1, request);
             if (Data == null)
                 return BadRequest("not found friends");
             return Ok(Data);
@@ -92,10 +95,10 @@ namespace GameZoneBack.Controllers
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var checkForFriend = await new Business_Layer.clsFriendRequests(_config).CheckIfExistFriend(friendRequestId);
+            var checkForFriend = await new Business_Layer.clsFriendRequests(_config, _fileStorage).CheckIfExistFriend(friendRequestId);
             if(!checkForFriend)
                 return NotFound("not found a freindship with this id");
-            var Data = await new Business_Layer.clsFriendRequests(_config).DeleteFriendAsync(friendRequestId);
+            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).DeleteFriendAsync(friendRequestId);
             if (!Data )
                 return BadRequest("friend is not removed");
             return Ok(Data);
@@ -115,7 +118,7 @@ namespace GameZoneBack.Controllers
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsFriendRequests(_config).GetBlockedFriendsAsync(currentUserId ?? -1, request);
+            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetBlockedFriendsAsync(currentUserId ?? -1, request);
             if (Data == null)
                 return BadRequest("not found blocked friends");
             return Ok(Data);
@@ -135,7 +138,7 @@ namespace GameZoneBack.Controllers
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsFriendRequests(_config).GetUsersAsync(currentUserId ?? -1, request);
+            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetUsersAsync(currentUserId ?? -1, request);
             if (Data == null)
                 return BadRequest("not found blocked friends");
             return Ok(Data);
@@ -155,11 +158,11 @@ namespace GameZoneBack.Controllers
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var checkForFriend = await new Business_Layer.clsFriendRequests(_config).
+            var checkForFriend = await new Business_Layer.clsFriendRequests(_config, _fileStorage).
                 CheckIfExistFriendship(currentUserId ?? -1, userId);
             if (!checkForFriend)
             {
-                var res = await new Business_Layer.clsFriendRequests(_config).
+                var res = await new Business_Layer.clsFriendRequests(_config, _fileStorage).
                 CreateNewFrienshipAsync(currentUserId ?? -1, userId);
                 if (!res)
                 {
@@ -169,7 +172,7 @@ namespace GameZoneBack.Controllers
             }
             else
             {
-                var res = await new Business_Layer.clsFriendRequests(_config).
+                var res = await new Business_Layer.clsFriendRequests(_config, _fileStorage).
                     UpdateStateFromRejectedToPending(currentUserId ?? -1, userId);
                 if (!res)
                 {
@@ -195,7 +198,7 @@ namespace GameZoneBack.Controllers
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
             
-            var Data = await new Business_Layer.clsFriendRequests(_config).GetUserFriendsAsync(Id, request,currentUserId);
+            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetUserFriendsAsync(Id, request,currentUserId);
             if (Data == null)
                 return BadRequest("not found user friends");
             return Ok(Data);
