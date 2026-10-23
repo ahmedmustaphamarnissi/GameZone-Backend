@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,6 +19,7 @@ public class ProfileDTO
 
     public string userStatus { get; set; } = null!;
     public string? bio { get; set; }
+    public string? profilePicture { get; set; }
 
     public int ownedGamesCount { get; set; }
     public int friendsCount { get; set; }
