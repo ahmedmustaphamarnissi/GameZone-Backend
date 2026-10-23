@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,7 +13,7 @@ namespace Data_Access_Layer;
 
 public class CommentsData : BaseData
 {
-    public CommentsData(IConfiguration config) : base(config)
+    public CommentsData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {
 
     }
@@ -44,7 +44,7 @@ public class CommentsData : BaseData
             {
                 commentId = comment.CommentId,
                 userName = user?.UserName,
-                userImage = user?.PicturePath,
+                userImage = ToFilebaseUrl(user?.PicturePath),
                 userId = comment.UserId,
                 gameId = comment.GameId,
                 commentText = comment.CommentText,
@@ -95,6 +95,9 @@ public class CommentsData : BaseData
             })
             .Take(comment.commentsCount)
             .ToListAsync();
+
+        foreach (var c in comments)
+            c.userImage = ToFilebaseUrl(c.userImage);
         var commentsFiltrationsCount = await query.CountAsync();
 
         return new GetCommentsData
@@ -140,7 +143,7 @@ public class CommentsData : BaseData
 
         await context.SaveChangesAsync();
 
-        return await context.Comments
+        var result = await context.Comments
             .Where(c => c.CommentId == comment.CommentId)
             .Select(c => new CommentDTO
             {
@@ -153,6 +156,11 @@ public class CommentsData : BaseData
                 commentDate = c.CommentDate
             })
             .FirstOrDefaultAsync();
+
+        if (result != null)
+            result.userImage = ToFilebaseUrl(result.userImage);
+
+        return result;
     }
 
 }
