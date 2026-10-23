@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,7 +18,7 @@ namespace Data_Access_Layer;
 
 public class GamesData : BaseData
 {
-    public GamesData(IConfiguration config) : base(config)
+    public GamesData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {
 
     }
@@ -1653,7 +1653,8 @@ public class GamesData : BaseData
                 rate = r.Review1,
                 reviewComment = r.ReviewComment,
                 createdAt = r.CreatedAt,
-            }).Take(3).ToListAsync());
+            }).Take(3).ToListAsync()
+            .ContinueWith(t => { foreach (var rv in t.Result) rv.userImage = ToFilebaseUrl(rv.userImage); return t.Result; }));
 
         var commentsTask = RunWithContext(ctx => ctx.Comments.AsNoTracking()
             .Where(c => c.GameId == Id).OrderByDescending(rr => rr.CommentDate)
@@ -1665,7 +1666,8 @@ public class GamesData : BaseData
                 userName = c.User.UserName,
                 userImage = c.User.Picture.Path,
                 userId = c.UserId,
-            }).Take(3).ToListAsync());
+            }).Take(3).ToListAsync()
+            .ContinueWith(t => { foreach (var cm in t.Result) cm.userImage = ToFilebaseUrl(cm.userImage); return t.Result; }));
 
         var similarGamesTask = RunWithContext(ctx => ctx.Games.AsNoTracking()
             .Where(g => g.GameId != Id && g.GameGenres.Any(gg => game.genreIds.Contains(gg.GenreId)))
@@ -1837,6 +1839,10 @@ public class GamesData : BaseData
                 createdAt = r.CreatedAt,
             }).FirstOrDefault(),
         }).FirstOrDefaultAsync();
+
+        if (query?.userReview != null)
+            query.userReview.userImage = ToFilebaseUrl(query.userReview.userImage);
+
         return query;
     }
 
