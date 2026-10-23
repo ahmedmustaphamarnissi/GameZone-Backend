@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using Data_Access_Layer;
 using GameZoneBack.MiddleWare;
 using GameZoneBack.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -12,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
+builder.Services.AddDataAccess(builder.Configuration);
 
 // JwtBearerDefaults.AuthenticationScheme tells ASP.NET Core that
 // JWT Bearer authentication will be the default authentication method.
