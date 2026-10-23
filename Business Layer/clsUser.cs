@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Data_Access_Layer;
 using GameZoneBack.Models;
 using Microsoft.Extensions.Configuration;
 using Models.Data.enums;
@@ -14,7 +15,8 @@ namespace Business_Layer
 {
     public class clsUser : BaseService
     {
-        public clsUser(IConfiguration config) : base(config) { }
+        public clsUser(IConfiguration config, IFileStorageService? fileStorage = null)
+            : base(config, fileStorage) { }
 
         public async Task<User?> GetUserByUserNameAsync(string username)
         {
@@ -82,7 +84,7 @@ namespace Business_Layer
     bool IsMyProfile = false,
     int? myId = null)
         {
-            var data = await new Data_Access_Layer.UserData(_config).GetUserProfile(Id, IsMyProfile, myId);
+            var data = await new Data_Access_Layer.UserData(_config, _fileStorage).GetUserProfile(Id, IsMyProfile, myId);
             if (data == null)
                 throw new ArgumentException("not found user profile");
             return data;
@@ -90,14 +92,14 @@ namespace Business_Layer
 
         public async Task<UserDashboardDTO?> GetUserDashboardAsync(int userId)
         {
-            var data = await new Data_Access_Layer.UserData(_config).GetUserDashboardAsync(userId);
+            var data = await new Data_Access_Layer.UserData(_config, _fileStorage).GetUserDashboardAsync(userId);
             if (data == null)
                 throw new ArgumentException("not found user dashboard");
             return data;
         }
         public async Task<UserProfileSettingsDTO?> GetUserProfileSettingsAsync(int userId)
         {
-            var data = await new Data_Access_Layer.UserData(_config).GetUserProfileSettingsAsync(userId);
+            var data = await new Data_Access_Layer.UserData(_config, _fileStorage).GetUserProfileSettingsAsync(userId);
             if (data == null)
                 throw new ArgumentException("not found user dashboard");
             return data;

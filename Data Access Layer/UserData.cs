@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,7 +14,7 @@ namespace Data_Access_Layer;
 
 public class UserData : BaseData
 {
-    public UserData(IConfiguration config) : base(config) { }
+    public UserData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage) { }
 
     public async Task<User?> GetUserByUserNameAsync(string username)
     {
@@ -153,6 +153,7 @@ public class UserData : BaseData
                 countryCode = res.Person.Country.CountryCode,
                 userStatus = res.Status.StatusName,
                 bio = res.Bio,
+                picturePath = res.Picture != null ? res.Picture.Path : null,
             })
             .FirstOrDefaultAsync();
 
@@ -180,7 +181,8 @@ public class UserData : BaseData
                 createdAt = r.CreatedAt,
             })
             .Take(3)
-            .ToListAsync());
+            .ToListAsync()
+            .ContinueWith(t => { foreach (var rv in t.Result) rv.userImage = ToFilebaseUrl(rv.userImage); return t.Result; }));
 
 
         // =========================
@@ -292,7 +294,7 @@ public class UserData : BaseData
         // =========================
 
         Task<GetUsersDTO?> userFriendsTask =
-            new FriendRequestsData(_config)
+            new FriendRequestsData(_config, _fileStorage)
                 .GetUserFriendsAsync(
                     Id,
                     new GetUsersRequest
@@ -510,6 +512,7 @@ public class UserData : BaseData
 
             userStatus = user.userStatus,
             bio = user.bio,
+            profilePicture = ToFilebaseUrl(user.picturePath),
 
             ownedGamesCount = ownedGamesCountTask.Result,
             friendsCount = friendsCountTask.Result,
@@ -825,7 +828,7 @@ public class UserData : BaseData
     {
         using var context = CreateDbContext();
 
-        return await context.People.AsNoTracking().Where(p => p.User.UserId == userId)
+        var result = await context.People.AsNoTracking().Where(p => p.User.UserId == userId)
             .Select(res => new UserProfileSettingsDTO
             {
                 firstName = res.FirstName,
@@ -840,6 +843,11 @@ public class UserData : BaseData
                 userName = res.User.UserName,
                 profilePicture = res.User.Picture.Path
             }).FirstOrDefaultAsync();
+
+        if (result != null)
+            result.profilePicture = ToFilebaseUrl(result.profilePicture);
+
+        return result;
     }
 
     public async Task<bool?> InactiveUserAccount(int userId)
