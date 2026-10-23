@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -14,7 +14,7 @@ namespace Data_Access_Layer;
 
 public class ReviewData : BaseData
 {
-    public ReviewData(IConfiguration config) : base(config)
+    public ReviewData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {
 
     }
@@ -45,7 +45,7 @@ public class ReviewData : BaseData
             {
                 reviewId = review.ReviewId,
                 userName = user?.UserName,
-                userImage = user?.PicturePath,
+                userImage = ToFilebaseUrl(user?.PicturePath),
                 userId = reviewDTO.userId,
                 gameId = reviewDTO.gameId,
                 rate = reviewDTO.rate,
@@ -78,18 +78,22 @@ public class ReviewData : BaseData
                 query = query.OrderByDescending(rr => rr.Review1).ThenByDescending(rr => rr.CreatedAt);
                 break;
         }
-            var result = await query
+        var result = await query
             .Select(r => new ReviewDTO
             {
                 reviewId = r.ReviewId,
                 userName = r.User.UserName,
                 gameId = r.GameId,
-                userImage = r.User.Picture.Path,
+                userImage = r.User.Picture != null ? r.User.Picture.Path : null,
                 userId = r.UserId,
                 rate = r.Review1,
                 reviewComment = r.ReviewComment,
                 createdAt = r.CreatedAt,
             }).Take(review.reviewsCount).ToListAsync();
+
+        foreach (var r in result)
+            r.userImage = ToFilebaseUrl(r.userImage);
+
         return result;
     }
 
@@ -129,20 +133,25 @@ public class ReviewData : BaseData
 
         await context.SaveChangesAsync();
 
-        return await context.Reviews
+        var result = await context.Reviews
             .Where(r => r.ReviewId == review.ReviewId)
             .Select(r => new ReviewDTO
             {
                 reviewId = r.ReviewId,
                 userName = r.User.UserName,
                 gameId = r.GameId,
-                userImage = r.User.Picture.Path,
+                userImage = r.User.Picture != null ? r.User.Picture.Path : null,
                 userId = r.UserId,
                 rate = r.Review1,
                 reviewComment = r.ReviewComment,
                 createdAt = r.CreatedAt,
             })
             .FirstOrDefaultAsync();
+
+        if (result != null)
+            result.userImage = ToFilebaseUrl(result.userImage);
+
+        return result;
     }
 
 }

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Data_Access_Layer;
 using GameZoneBack.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -15,10 +16,12 @@ namespace GameZoneBack.Controllers
 
 
         private readonly IConfiguration _config;
+        private readonly IFileStorageService _fileStorage;
 
-        public ReviewsController(IConfiguration config)
+        public ReviewsController(IConfiguration config, IFileStorageService fileStorage)
         {
             _config = config;
+            _fileStorage = fileStorage;
         }
 
 
@@ -42,7 +45,7 @@ namespace GameZoneBack.Controllers
             int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (userId != review.userId)
                 return Forbid("you can't review with another user account");
-            var res = await new Business_Layer.clsReview(_config).AddReviewAsync(review);
+            var res = await new Business_Layer.clsReview(_config, _fileStorage).AddReviewAsync(review);
             return Ok(res);
         }
 
@@ -61,7 +64,7 @@ namespace GameZoneBack.Controllers
             int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (userId == null)
                 return Forbid("access denied");
-            var res = await new Business_Layer.clsReview(_config).GetReviewAsync(review, userId);
+            var res = await new Business_Layer.clsReview(_config, _fileStorage).GetReviewAsync(review, userId);
             return Ok(res);
         }
 
@@ -78,7 +81,7 @@ namespace GameZoneBack.Controllers
             try
             {
                 int? reviewUserId =
-                    await new Business_Layer.clsReview(_config)
+                    await new Business_Layer.clsReview(_config, _fileStorage)
                         .GetUserIdByReviewIdAsync(ReviewId);
 
                 if (reviewUserId == null)
@@ -95,7 +98,7 @@ namespace GameZoneBack.Controllers
            
             try
             {
-                bool res = await new Business_Layer.clsReview(_config).DeleteReviewByReviewIdAsync(ReviewId);
+                bool res = await new Business_Layer.clsReview(_config, _fileStorage).DeleteReviewByReviewIdAsync(ReviewId);
 
                 if (!res)
                     return StatusCode(StatusCodes.Status500InternalServerError, "Review is not deleted");
@@ -121,7 +124,7 @@ namespace GameZoneBack.Controllers
             try
             {
                 int? reviewUserId =
-                    await new Business_Layer.clsReview(_config)
+                    await new Business_Layer.clsReview(_config, _fileStorage)
                         .GetUserIdByReviewIdAsync(newReview.reviewId);
 
                 if (reviewUserId == null)
@@ -138,7 +141,7 @@ namespace GameZoneBack.Controllers
 
             try
             {
-                var res = await new Business_Layer.clsReview(_config).UpdateReviewAsync(newReview);
+                var res = await new Business_Layer.clsReview(_config, _fileStorage).UpdateReviewAsync(newReview);
 
                 if (res == null)
                     return StatusCode(StatusCodes.Status500InternalServerError, "Review is not updated");
