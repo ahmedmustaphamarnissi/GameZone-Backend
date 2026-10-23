@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,7 +13,7 @@ namespace Data_Access_Layer;
 
 public class MessagesData : BaseData
 {
-    public MessagesData(IConfiguration config) : base(config)
+    public MessagesData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {
         
     }
@@ -68,6 +68,9 @@ public class MessagesData : BaseData
                     !m.IsRead)
             })
             .ToListAsync();
+
+        foreach (var c in conversations)
+            c.picture = ToFilebaseUrl(c.picture);
 
         return new MessagesDTO
         {

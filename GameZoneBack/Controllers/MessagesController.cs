@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
+using Data_Access_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -13,10 +14,12 @@ namespace GameZoneBack.Controllers
     public class MessagesController : ControllerBase
     {
         private readonly IConfiguration _config;
+        private readonly IFileStorageService _fileStorage;
 
-        public MessagesController(IConfiguration config)
+        public MessagesController(IConfiguration config, IFileStorageService fileStorage)
         {
             _config = config;
+            _fileStorage = fileStorage;
         }
 
         [HttpGet]
@@ -31,7 +34,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var data = await new Business_Layer.clsMessages(_config).GetMessagesAsync(currentUserId, pageNumber);
+            var data = await new Business_Layer.clsMessages(_config, _fileStorage).GetMessagesAsync(currentUserId, pageNumber);
             return Ok(data);
         }
 
@@ -50,7 +53,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var data = await new Business_Layer.clsMessages(_config)
+            var data = await new Business_Layer.clsMessages(_config, _fileStorage)
                 .GetMessagesAsync(currentUserId, userId, pageNumber);
 
             return Ok(data);
@@ -74,7 +77,7 @@ namespace GameZoneBack.Controllers
             if(!checkForFriendship)
                 return BadRequest("You are not friends with this user.");
 
-            var data = await new Business_Layer.clsMessages(_config)
+            var data = await new Business_Layer.clsMessages(_config, _fileStorage)
                 .ReadUserMessages(currentUserId, userId);
             if (data == false)
                 return StatusCode(
@@ -105,11 +108,11 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var checkForMessage = await new Business_Layer.clsMessages(_config).CeckIfTheUserIsTheSender(currentUserId, removeMessageDto.messageId);
+            var checkForMessage = await new Business_Layer.clsMessages(_config, _fileStorage).CeckIfTheUserIsTheSender(currentUserId, removeMessageDto.messageId);
             if (!checkForMessage)
                 return Forbid("You are not the owner of this message.");
 
-            var data = await new Business_Layer.clsMessages(_config)
+            var data = await new Business_Layer.clsMessages(_config, _fileStorage)
                 .RemoveUserMessageAsync(removeMessageDto);
             if (data == null)
                 return NotFound("Message not found.");
@@ -136,7 +139,7 @@ namespace GameZoneBack.Controllers
             if (!checkForFriendship)
                 return BadRequest("You are not friends with this user.");
 
-            var data = await new Business_Layer.clsMessages(_config)
+            var data = await new Business_Layer.clsMessages(_config, _fileStorage)
                 .SendMessageAsync(currentUserId, sendMessageDto);
             if (data == false)
                 return StatusCode(
