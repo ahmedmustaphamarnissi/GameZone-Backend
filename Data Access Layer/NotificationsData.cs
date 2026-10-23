@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,7 +13,7 @@ namespace Data_Access_Layer;
 
 public class NotificationsData : BaseData
 {
-    public NotificationsData(IConfiguration config) : base(config)
+    public NotificationsData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {
     }
 
@@ -28,7 +28,7 @@ public class NotificationsData : BaseData
             {
                 firstName = u.Person.FirstName,
                 lastName = u.Person.LastName,
-                picturePath = u.Picture.Path,
+                picturePath = u.Picture != null ? u.Picture.Path : null,
                 lastGlobalNotificationDate = u.LastGlobalNotificationViewedDate
             })
             .FirstOrDefaultAsync();
@@ -71,7 +71,7 @@ public class NotificationsData : BaseData
         {
             firstName = userData.firstName,
             lastName = userData.lastName,
-            userPicture = userData.picturePath,
+            userPicture = ToFilebaseUrl(userData.picturePath),
             notificationCount = userNotificationCount + globalNotificationCount,
             wishlistCount = wishlistCount,
             friendRequestsCount = friendRequestsCount,
