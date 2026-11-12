@@ -25,15 +25,23 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [Authorize(Roles = "Customer,Admin")]
+        // we will implement it fo the admin later to get the users cards by id
         public async Task<IActionResult> GetUserCards()
         {
+
+            string? role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            if (role == "Admin")
+                throw new NotImplementedException("admin layout is not implemented yet");
+
             var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
             var data = await new Business_Layer.clsPaymentMethods(_config).GetUserCardsAsync(currentUserId);
-            if(data == null)
+            if (data == null)
                 return NotFound("User not found.");
             //cards can be empty (user don't have any card)
             return Ok(data);
@@ -46,6 +54,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> ChangeDefaultCard(int cardId)
         {
             var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -70,6 +79,6 @@ namespace GameZoneBack.Controllers
             });
         }
 
-        
+
     }
 }

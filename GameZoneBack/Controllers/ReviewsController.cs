@@ -33,9 +33,10 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> AddNewReview([FromBody] ReviewPostDTO review)
         {
-            
+
             var checkForGame = await new Business_Layer.clsGames(_config).CheckIfGameExist(review.gameId);
             if (checkForGame == false)
                 return NotFound("not found a game with this id");
@@ -75,11 +76,19 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer,Admin")]
+        // we will implement it for the admin later to delete some sensative reviews 
         public async Task<IActionResult> DeleteReview(int ReviewId)
         {
 
             try
             {
+
+                string? role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+                if (role == "Admin")
+                    throw new NotImplementedException("admin layout is not implemented yet");
+
                 int? reviewUserId =
                     await new Business_Layer.clsReview(_config, _fileStorage)
                         .GetUserIdByReviewIdAsync(ReviewId);
@@ -88,14 +97,14 @@ namespace GameZoneBack.Controllers
                     return NotFound("There is no review with this id.");
 
                 int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-                if (userId != reviewUserId && reviewUserId!=null)
+                if (userId != reviewUserId && reviewUserId != null)
                     return StatusCode(StatusCodes.Status403Forbidden, "You can't delete another user's review.");
             }
             catch (Exception ex)
             {
                 return BadRequest(ex.ToString());
             }
-           
+
             try
             {
                 bool res = await new Business_Layer.clsReview(_config, _fileStorage).DeleteReviewByReviewIdAsync(ReviewId);
@@ -118,7 +127,8 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        public async Task<IActionResult> UpdateReview([FromBody]ReviewsPutDTO newReview)
+        [Authorize(Roles = "Customer")]
+        public async Task<IActionResult> UpdateReview([FromBody] ReviewsPutDTO newReview)
         {
 
             try

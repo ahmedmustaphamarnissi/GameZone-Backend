@@ -30,7 +30,7 @@ namespace GameZoneBack.Controllers
             if (Id <= 0)
                 return BadRequest("Id must be valid");
             var check = await new Business_Layer.clsCategories(_config).CheckIfCategorieExist(Id);
-            if(check == false)
+            if (check == false)
                 return NotFound("not found a categorie with this id");
 
             var data = await new Business_Layer.clsGames(_config).GetGamesByCategoryFiltrations(Id);
@@ -63,10 +63,11 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetGamesBySectionFiltrations(UserStoreSectionType SectionType)
         {
             int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var data = await new Business_Layer.clsGames(_config).GetGamesBySectionFiltrations(SectionType,userId);
+            var data = await new Business_Layer.clsGames(_config).GetGamesBySectionFiltrations(SectionType, userId);
             return Ok(data);
         }
 
@@ -77,15 +78,16 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetWishlistGamesFiltrations()
         {
- 
+
 
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId??0);
+            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? 0);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
-            
+
             var data = await new Business_Layer.clsWishlist(_config).GetWishListGamesFiltrations(currentUserId);
             return Ok(data);
         }

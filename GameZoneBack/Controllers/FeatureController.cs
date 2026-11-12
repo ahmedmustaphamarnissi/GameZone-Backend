@@ -22,7 +22,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [AllowAnonymous]
-        public async Task<IActionResult> GetCategoriesAsync()
+        public async Task<IActionResult> GetFeaturesAsync()
         {
             var data = await new Business_Layer.clsFeature(_config).GetAllFeaturesAsync();
             if (data.Count == 0)

@@ -26,6 +26,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> AddGameToWishlist(int gameId, int userId)
         {
 
@@ -70,6 +71,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> RemoveGameFromWishlist(int gameId, int userId)
         {
 
@@ -104,15 +106,17 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
+        // maybe the admin cann access this page later to see the wishlist of the user
         public async Task<IActionResult> GetWishListGames([FromQuery] WishListRequest request)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId??-1);
+            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
             var Data = await new Business_Layer.clsWishlist(_config).GetWishListGamesAsync(request, currentUserId);
-            if(Data == null) 
+            if (Data == null)
                 return BadRequest("Wishlist is not found");
             return Ok(Data);
         }
@@ -124,6 +128,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetWishListGamesBySearch([FromQuery] WishListBySearchRequest request)
 
         {

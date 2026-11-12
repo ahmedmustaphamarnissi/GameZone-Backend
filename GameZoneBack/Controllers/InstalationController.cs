@@ -25,6 +25,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> CreateNewInstalationColumn([FromBody] PostInstalationGameDTO postInstalationGameDTO)
         {
             if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int currentUserId))
@@ -59,6 +60,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> UpdateGameInstallation([FromBody] UpdateInstalationGameDTO request)
         {
             if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int currentUserId))
@@ -92,6 +94,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> DeleteGameInstallation(int InstallationGameId)
         {
             if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int currentUserId))

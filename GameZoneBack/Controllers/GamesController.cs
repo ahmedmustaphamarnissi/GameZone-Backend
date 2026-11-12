@@ -41,7 +41,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [AllowAnonymous]
-        public async Task<IActionResult> GetGamesNewReleasesWithFiltration([FromQuery]NewReleasesFilterDTO filter)
+        public async Task<IActionResult> GetGamesNewReleasesWithFiltration([FromQuery] NewReleasesFilterDTO filter)
         {
             if (filter.PageNumber <= 0 || filter.PageSize <= 0)
                 return BadRequest("page size and page number must be > 0");
@@ -65,7 +65,7 @@ namespace GameZoneBack.Controllers
             var data = await new Business_Layer.clsGames(_config).getTrendingGamesAsync();
             if (data.Count == 0 || data == null)
                 return NotFound("not found any game trending now");
-            return 
+            return
                 Ok(data);
         }
         [HttpGet("topSellers")]
@@ -91,7 +91,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [AllowAnonymous]
-        public async Task<IActionResult> GetTopSellersGamesWithFiltration([FromQuery] TopSellersFilter filter )
+        public async Task<IActionResult> GetTopSellersGamesWithFiltration([FromQuery] TopSellersFilter filter)
         {
             if (filter.PageNumber <= 0 || filter.PageSize <= 0)
                 return BadRequest("page size and page number must be > 0");
@@ -124,6 +124,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
 
         public async Task<IActionResult> GetUserStoreGames()
         {
@@ -157,11 +158,12 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetUserStoreGamesByFiltration([FromQuery] PublicStoreFiltrationRequest filtration)
         {
 
             int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var data = await new Business_Layer.clsGames(_config).GetUserStoreGamesWithFiltrationAsync(userId,filtration);
+            var data = await new Business_Layer.clsGames(_config).GetUserStoreGamesWithFiltrationAsync(userId, filtration);
             if (data == null)
                 return NotFound("not found user store with filtrations");
             return Ok(data);
@@ -177,7 +179,7 @@ namespace GameZoneBack.Controllers
         {
 
 
-            var data = await new Business_Layer.clsGames(_config).GetpublicStoreSearchGames(search,pageSize);
+            var data = await new Business_Layer.clsGames(_config).GetpublicStoreSearchGames(search, pageSize);
             if (data == null)
                 return NotFound("not found new games");
             return Ok(data);
@@ -260,7 +262,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [AllowAnonymous]
-        public async Task<IActionResult> GetGamesByCategorieWithFiltrationAsync([FromQuery] GamesByCategoriesFiltration filter )
+        public async Task<IActionResult> GetGamesByCategorieWithFiltrationAsync([FromQuery] GamesByCategoriesFiltration filter)
         {
             if (filter.pageNumber <= 0 || filter.pageSize <= 0)
                 return BadRequest("page size and page number must be > 0");
@@ -339,12 +341,13 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetGamesBySectionWithFiltrationAsync([FromQuery] GamesBySectionFiltrations filter)
         {
             if (filter.pageNumber <= 0 || filter.pageSize <= 0)
                 return BadRequest("page size and page number must be > 0");
             int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var data = await new Business_Layer.clsGames(_config).GetGamesBySectionWithFiltrationAsync(filter , userId);
+            var data = await new Business_Layer.clsGames(_config).GetGamesBySectionWithFiltrationAsync(filter, userId);
             if (data.Count == 0 || data == null)
                 return NotFound("not found games in this section");
             return Ok(data);

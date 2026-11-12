@@ -26,7 +26,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetMessages(int pageNumber = 1)
         {
             var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -43,6 +43,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetUserMessages(int userId, int pageNumber = 1)
         {
             if (userId <= 0 || pageNumber <= 0)
@@ -64,6 +65,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> ReadUserMessages(int userId)
         {
             if (userId <= 0)
@@ -74,7 +76,7 @@ namespace GameZoneBack.Controllers
                 return Unauthorized();
 
             var checkForFriendship = await new Business_Layer.clsFriendRequests(_config).CheckIfIdFromFriendsList(currentUserId, userId);
-            if(!checkForFriendship)
+            if (!checkForFriendship)
                 return BadRequest("You are not friends with this user.");
 
             var data = await new Business_Layer.clsMessages(_config, _fileStorage)
@@ -83,7 +85,7 @@ namespace GameZoneBack.Controllers
                 return StatusCode(
                     StatusCodes.Status500InternalServerError, "reading messages is failed");
 
-            return Ok(new {message = "user messages are read successfuly"});
+            return Ok(new { message = "user messages are read successfuly" });
         }
 
         [HttpPut("remove")]
@@ -92,9 +94,10 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> RemoveMessage([FromBody] RemoveMessageDTO removeMessageDto)
         {
-            if(removeMessageDto.messageId <= 0)
+            if (removeMessageDto.messageId <= 0)
                 return BadRequest("Invalid message ID.");
             if (!Enum.IsDefined(
         typeof(MessageRemoveType),
@@ -128,6 +131,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> SendMessages([FromBody] SendMessageDTO sendMessageDto)
         {
             var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);

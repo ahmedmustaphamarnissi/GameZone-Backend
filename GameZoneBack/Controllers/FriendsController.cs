@@ -28,6 +28,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetFriendRequests(int pageSize, int pageNumber)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
@@ -48,6 +49,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> PerformActionOnFriendRequest([FromBody] PerformActionOnFriendRequestDTO dto)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
@@ -68,6 +70,8 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
+        // maybe later the admin can access this api to see the all the friends of a user
         public async Task<IActionResult> GetFriends([FromQuery] GetFriendsRequest request)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
@@ -88,6 +92,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> DeleteFriendById(int friendRequestId)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
@@ -96,10 +101,10 @@ namespace GameZoneBack.Controllers
                 return NotFound("not found a user with this id");
 
             var checkForFriend = await new Business_Layer.clsFriendRequests(_config, _fileStorage).CheckIfExistFriend(friendRequestId);
-            if(!checkForFriend)
+            if (!checkForFriend)
                 return NotFound("not found a freindship with this id");
             var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).DeleteFriendAsync(friendRequestId);
-            if (!Data )
+            if (!Data)
                 return BadRequest("friend is not removed");
             return Ok(Data);
         }
@@ -111,6 +116,8 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
+        // maybe later the admin can access this api to see the blocked friends of a user
         public async Task<IActionResult> GetBlockedFriends([FromQuery] GetFriendsRequest request)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
@@ -131,8 +138,14 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer,Admin")]
         public async Task<IActionResult> GetUsers([FromQuery] GetUsersRequest request)
         {
+            string? role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            if (role == "Admin")
+                throw new NotImplementedException("admin layout is not implemented yet");
+
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
@@ -151,6 +164,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> SendFriendRequest(int userId)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
@@ -189,7 +203,8 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        public async Task<IActionResult> GetUserFriends([FromQuery] GetUsersRequest request , int Id)
+        [Authorize(Roles = "Customer")]
+        public async Task<IActionResult> GetUserFriends([FromQuery] GetUsersRequest request, int Id)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (Id == currentUserId)
@@ -197,8 +212,8 @@ namespace GameZoneBack.Controllers
             var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(Id);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
-            
-            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetUserFriendsAsync(Id, request,currentUserId);
+
+            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetUserFriendsAsync(Id, request, currentUserId);
             if (Data == null)
                 return BadRequest("not found user friends");
             return Ok(Data);

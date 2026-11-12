@@ -28,6 +28,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        // i think here even the seller i will give him the access to see the user profile
         public async Task<IActionResult> GetUserProfile(int Id)
         {
 
@@ -56,7 +57,7 @@ namespace GameZoneBack.Controllers
                         "error founding your profile");
                 return Ok(res);
             }
-            
+
         }
         [HttpGet("dashboard")]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -64,13 +65,19 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [Authorize(Roles = "Customer,Admin")]
+        // the admin can see the dashboard of the user and the customer can see his own dashboard
         public async Task<IActionResult> GetUserDashboard()
         {
+            string? role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            if (role == "Admin")
+                throw new NotImplementedException("admin layout is not implemented yet");
 
             int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (userId == null)
                 return StatusCode(StatusCodes.Status403Forbidden, "access denied");
-            var result = await new Business_Layer.clsUser(_config, _fileStorage).GetUserDashboardAsync(userId??-1);
+            var result = await new Business_Layer.clsUser(_config, _fileStorage).GetUserDashboardAsync(userId ?? -1);
             if (result == null)
                 return NotFound("not found user dashboard");
             return Ok(result);
@@ -83,6 +90,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetUserProfileSettings()
         {
 
@@ -104,9 +112,16 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [Authorize(Roles = "Customer,Admin")]
+        // an admin can deactivate the user account if he do some illegal things
         public async Task<IActionResult> DeactivateUserAccount(
     [FromBody] DeactivateAccountDTO request)
         {
+            string? role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            if (role == "Admin")
+                throw new NotImplementedException("admin layout is not implemented yet");
+
             var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(userIdClaim, out int currentUserId))
@@ -145,6 +160,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> ChangeUserPassword(
     [FromBody] ChangePasswordDTO request)
         {
@@ -163,11 +179,11 @@ namespace GameZoneBack.Controllers
             if (!BCrypt.Net.BCrypt.Verify(request.oldPassword, user.Password))
                 return Unauthorized("your old password is wrong");
 
-            if(request.newPassword == request.oldPassword)
+            if (request.newPassword == request.oldPassword)
                 return BadRequest("you pick the same password twice");
 
 
-            bool? result = await userBusiness.ChangeUserPassword(currentUserId , request.newPassword);
+            bool? result = await userBusiness.ChangeUserPassword(currentUserId, request.newPassword);
 
             if (result == null)
                 return NotFound("User not found.");
@@ -189,6 +205,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> ChangeUserCredentials(
     [FromBody] UpdateUserDTO request)
         {
@@ -222,6 +239,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetNavbarState()
         {
             var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);

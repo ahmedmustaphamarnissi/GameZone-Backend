@@ -24,7 +24,8 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        public async Task<IActionResult> GetFriendRequests()
+        [Authorize(Roles = "Customer,Admin")]
+        public async Task<IActionResult> GetCurrentEvents()
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
@@ -33,7 +34,7 @@ namespace GameZoneBack.Controllers
 
             var Data = await new Business_Layer.clsEvents(_config).GetEventDetails();
             if (Data == null)
-                return BadRequest("not found any not found");
+                return BadRequest("not found any event");
             return Ok(Data);
         }
     }

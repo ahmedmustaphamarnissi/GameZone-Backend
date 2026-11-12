@@ -24,10 +24,10 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [AllowAnonymous]
-        public async Task<IActionResult> GetPublicNews(int page , int items)
+        public async Task<IActionResult> GetPublicNews(int page, int items)
         {
             if (page <= 0 || items <= 0)
-                 return BadRequest("credentials page and items must be valid");
+                return BadRequest("credentials page and items must be valid");
 
             var data = await new Business_Layer.clsNews(_config).GetPublicNews(page, items);
             return Ok(data);
@@ -38,10 +38,11 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetUserCommunity()
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var data = await new Business_Layer.clsNews(_config).GetUserCommunityAsync(currentUserId??-1);
+            var data = await new Business_Layer.clsNews(_config).GetUserCommunityAsync(currentUserId ?? -1);
             if (data == null)
                 return NotFound("not found news");
             return Ok(data);

@@ -28,6 +28,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> AddNewComment([FromBody] CommentPostDTO comment)
         {
 
@@ -71,6 +72,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer,Admin")]
         public async Task<IActionResult> DeleteComment(int CommentId)
         {
 
@@ -82,6 +84,12 @@ namespace GameZoneBack.Controllers
 
                 if (commentUserId == null)
                     return NotFound("There is no comment with this id.");
+
+
+                string? role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+                if (role == "Admin")
+                    throw new NotImplementedException("admin layout is not implemented yet");
 
                 int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
                 if (userId != commentUserId && commentUserId != null)
@@ -114,6 +122,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> UpdateComment([FromBody] CommentPutDTO newComment)
         {
 

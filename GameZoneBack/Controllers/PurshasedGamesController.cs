@@ -27,8 +27,15 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer,Admin")]
+        // we will implement it for the admin later to get the users purshased games by id
         public async Task<IActionResult> GetPurshasedGames()
         {
+            string? role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            if (role == "Admin")
+                throw new NotImplementedException("admin layout is not implemented yet");
+
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
@@ -46,6 +53,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> GetPurshasedGameDetails(int id)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
@@ -69,8 +77,17 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Customer,Admin")]
+        // we will implement it for the admin later to get the users purshased games history
+
         public async Task<IActionResult> GetPurshasedHistory([FromQuery] PurshasedHistoryRequest request)
         {
+
+            string? role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            if (role == "Admin")
+                throw new NotImplementedException("admin layout is not implemented yet");
+
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
@@ -88,6 +105,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> AddFavoriteGame(int GameId)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
@@ -109,6 +127,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> RemoveFavoriteGame(int GameId)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
@@ -131,6 +150,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> PurchaseAGame(
     [FromBody] PurchaseGameDTO request)
         {
@@ -267,6 +287,7 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> SendAGiftForFriend(
     [FromBody] PurchaseGameDTO request,
     [Required][Range(1, int.MaxValue, ErrorMessage = "recever id must be valid")] int receverId)
