@@ -5,6 +5,7 @@
     <RootNamespace>Business_Layer</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <UserSecretsId>722db477-8f1b-4712-8c42-6b96221aa55c</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

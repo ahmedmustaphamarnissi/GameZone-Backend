@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="Business Layer/Business Layer.csproj" />
   <Project Path="Data Access Layer/Data Access Layer.csproj" />
+  <Project Path="GameZone.Tests/GameZone.Tests.csproj" Id="9e91e941-7365-44c7-bd2c-866b28689673" />
   <Project Path="GameZoneBack/GameZoneBack.csproj" />
   <Project Path="Models/Models.csproj" />
 </Solution>
