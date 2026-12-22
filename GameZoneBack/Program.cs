@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using Business_Layer;
 using Data_Access_Layer;
 using GameZoneBack.MiddleWare;
 using GameZoneBack.Models;
@@ -14,6 +15,16 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddDataAccess(builder.Configuration);
+
+// Dependency Injection registration for the Categories reference feature:
+// - AddScoped creates one instance per HTTP request.
+// - When ASP.NET Core creates CategoriesController, it sees it needs ICategoriesService.
+// - We use a factory lambda for clsCategories because it temporarily has two constructors
+//   (one for DI with ICategoriesData, and one for legacy callers using IConfiguration).
+//   Using a factory explicitly tells DI which constructor to call.
+builder.Services.AddScoped<ICategoriesData, CategoriesData>();
+builder.Services.AddScoped<ICategoriesService>(sp =>
+    new clsCategories(sp.GetRequiredService<ICategoriesData>()));
 
 // JwtBearerDefaults.AuthenticationScheme tells ASP.NET Core that
 // JWT Bearer authentication will be the default authentication method.

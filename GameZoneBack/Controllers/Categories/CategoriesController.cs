@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Business_Layer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Models.DTO;
 
 namespace GameZoneBack.Controllers
 {
@@ -9,11 +9,14 @@ namespace GameZoneBack.Controllers
     [ApiController]
     public class CategoriesController : ControllerBase
     {
-        private readonly IConfiguration _config;
+        private readonly ICategoriesService _categoriesService;
 
-        public CategoriesController(IConfiguration config)
+        // We inject the business service instead of creating it with `new`.
+        // This keeps the controller independent from the concrete implementation
+        // and allows us to replace the service with a mock/fake during unit tests.
+        public CategoriesController(ICategoriesService categoriesService)
         {
-            _config = config;
+            _categoriesService = categoriesService;
         }
 
         [HttpGet]
@@ -21,11 +24,10 @@ namespace GameZoneBack.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [AllowAnonymous]
-
         public async Task<IActionResult> GetCategoriesAsync()
         {
-            var data = await new Business_Layer.clsCategories(_config).GetCategoriesAsync();
-            if(data.Count == 0)
+            var data = await _categoriesService.GetCategoriesAsync();
+            if (data!.Count == 0)
                 return BadRequest("categories Not found");
             return Ok(data);
         }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,7 +11,12 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class CategoriesData : BaseData
+// Data Access Layer responsibility:
+// This class only knows HOW to talk to SQL Server using EF Core / DbContext.
+// It does not make business decisions (for example, whether null should throw).
+// Implementing ICategoriesData allows the Business Layer to depend on an
+// abstraction rather than directly on this concrete database class.
+public class CategoriesData : BaseData, ICategoriesData
 {
     public CategoriesData(IConfiguration config) : base(config)
     {
