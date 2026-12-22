@@ -4,14 +4,15 @@
 
 ![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)
 ![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![.NET 8](https://img.shields.io/badge/.NET_8-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)
-![Entity Framework](https://img.shields.io/badge/Entity_Framework-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![Entity Framework Core](https://img.shields.io/badge/EF_Core-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
 ![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
 
-A production-ready **RESTful Web API** for a full-scale game marketplace platform — built with **ASP.NET Core**, **Entity Framework Core**, **SQL Server**, and **JWT Bearer Authentication**.
+An **actively developed ASP.NET Core backend** for a game marketplace/community platform, built as a **portfolio and learning project**.
 
-**👨‍💻 Author:** Marnissi Ahmed Mustapha &nbsp;|&nbsp; **📅 Last Updated:** May 2026
+**👨‍💻 Author:** Marnissi Ahmed Mustapha &nbsp;|&nbsp; **📅 Last Updated:** December 2026
 
 [![GitHub](https://img.shields.io/badge/GitHub-AhmedMustaphaMarnissi-181717?style=flat-square&logo=github)](https://github.com/AhmedMustaphaMarnissi)
 
@@ -21,28 +22,52 @@ A production-ready **RESTful Web API** for a full-scale game marketplace platfor
 
 ## ⚡ TL;DR
 
-GameZone Backend is a **complete game store REST API** covering everything a real gaming marketplace needs — authentication, game catalog, purchasing, wishlists, reviews, friend systems, direct messaging, notifications, events, and more. Secured with JWT Bearer tokens, documented through Swagger UI, and structured on a clean 3-tier layered architecture with a 40+ table ERD.
+GameZone Backend is a **personal portfolio and learning project** exploring real-world backend development with **ASP.NET Core (.NET 8)**, **C#**, **Entity Framework Core**, **SQL Server**, and **REST APIs**. It implements endpoints for authentication, game catalog browsing, purchasing, wishlists, reviews, friends, direct messaging, notifications, events, and more — secured with JWT Bearer authentication and documented with Swagger UI.
 
-👉 Not a tutorial project — a **fully architected, production-structured backend** with real security, real data relationships, and real API depth.
+It is **not** a deployed commercial or production system; it is under active development to practice and improve backend architecture, separation of concerns, dependency injection, API security, and unit testing.
+
+---
+
+## 📌 Project Status
+
+GameZone is an **actively developed portfolio and learning project**. Some parts of the codebase are already implemented, while architectural improvements and broader test coverage are being introduced incrementally.
+
+| Area | Status | Notes |
+|---|---|---|
+| ASP.NET Core Web API (19 controllers) | **Implemented** | Organized by feature across 12 folders under `Controllers/`. |
+| Entity Framework Core & SQL Server model | **Implemented** | `GameMarketplaceContext` with 39 entity classes in `Models/Entities/`. |
+| JWT authentication & role-based authorization | **Implemented** | Token validation configured in `Program.cs`; `JWT_SECRET_KEY` read from environment variables. |
+| Swagger / OpenAPI documentation | **Implemented** | Configured with Bearer security scheme in Development mode. |
+| Global exception middleware & CORS | **Implemented** | `ExceptionMiddleware` and `GameZoneApiCorsPolicy`. |
+| Feature-based folder organization | **Implemented** | Controllers, Business Layer, Data Access Layer, and DTOs grouped by feature. |
+| File storage & email integration | **Implemented** | `AWSSDK.S3` (Filebase-compatible options) and `MailKit` email service. |
+| 3-tier architecture | **Implemented** | `Controllers` → `Business Layer` → `Data Access Layer` → `EF Core / SQL Server`. |
+| Interfaces & Dependency Injection | **In progress** | Introduced in `Categories` (`ICategoriesService`, `ICategoriesData`) as a reference implementation; other features still instantiate concrete classes with `new`. |
+| Unit testing (`xUnit` + `Moq`) | **In progress** | 6 unit tests covering `Categories` plus 1 placeholder/existing `loginTest`; broader feature coverage is planned. |
+| Environment/secret management cleanup | **Planned** | Move any remaining scaffolded connection string references out of source code and rely consistently on configuration/User Secrets/environment variables. |
+| Consistent refactoring across remaining features | **Planned** | Apply the `Categories` DI and testing pattern incrementally to larger features (Games, Users, Purchases, etc.). |
 
 ---
 
 ## 💡 Key Highlights
 
-- JWT Bearer Authentication with full token validation (Issuer, Audience, Lifetime, Signature)
-- Swagger UI with Bearer security scheme configured for protected endpoint testing
-- Clean **3-Tier Architecture**: Presentation (Controllers) → Business Layer → Data Access Layer
+- JWT Bearer Authentication with token validation (Issuer, Audience, Lifetime, Signature)
+- Role-based authorization on protected endpoints (e.g., `Customer` role checks)
+- Swagger UI with Bearer security scheme configured for testing protected endpoints
+- **3-Tier Architecture** organized by feature: `Controllers` → `Business Layer` → `Data Access Layer`
+- Incremental **Dependency Injection & Unit Testing** demonstrated with the `Categories` reference implementation (`ICategoriesService`, `ICategoriesData`, `xUnit`, `Moq`)
 - Custom **ExceptionMiddleware** for centralized error handling
 - CORS policy configured (`GameZoneApiCorsPolicy`)
-- **40+ database tables** with full ERD covering games, users, purchases, friends, notifications, messages, events, reviews, and more
-- **15 API controller groups** with 70+ endpoints across GET, POST, PUT, DELETE methods
-- Entity Framework Core with Code-First approach
-- Environment variable–based secret key management for JWT (`JWT_SECRET_KEY`)
+- **39 EF Core entity classes** modeling games, users, purchases, friends, notifications, messages, events, reviews, and more
+- **19 API controllers** organized into **12 feature folders** covering GET, POST, PUT, and DELETE endpoints
+- Password hashing with **BCrypt.Net-Next**, email sending with **MailKit**, and S3-compatible file storage with **AWSSDK.S3**
+- Environment variable support for the JWT signing key (`JWT_SECRET_KEY`)
 
 ---
 
 ## 📋 Table of Contents
 
+- [Project Status](#-project-status)
 - [Overview](#overview)
 - [Architecture](#architecture)
 - [Project Structure](#project-structure)
@@ -77,36 +102,49 @@ GameZone Backend is a **complete game store REST API** covering everything a rea
 
 ## Overview
 
-**GameZone Backend** is the server-side engine of a full-scale gaming platform similar in scope to Steam or Epic Games Store. It handles every aspect of the platform through clearly separated REST API controllers — from user registration and game browsing, to purchasing, gifting, reviewing, chatting, managing friends, tracking game installations, and receiving notifications.
+**GameZone Backend** is the server-side API for a game marketplace and community platform developed as a portfolio and learning project (paired with a separate Angular frontend). Rather than a minimal CRUD demo, it models interconnected domain features — user accounts, game browsing and filtering, purchases, gifting, reviews, comments, direct messages, friend requests, installation tracking, and notifications.
 
-The API is fully documented via Swagger/OpenAPI and secured with JWT Bearer tokens. All sensitive configuration (secret keys, connection strings) is managed through environment variables. Error handling is centralized in a custom middleware layer that sits before the controller routing in the HTTP pipeline.
+The API is documented via Swagger/OpenAPI in development mode and uses JWT Bearer authentication with role-based authorization on protected endpoints. Unhandled runtime errors are caught by a custom `ExceptionMiddleware` in the HTTP pipeline.
 
 ---
 
 ## Architecture
 
-The solution is organized into **4 projects** following a strict **3-Tier Architecture**:
+The solution is organized into **5 projects** following a **3-tier architecture**:
 
+```text
+Controller (GameZoneBack)
+        ↓
+Business Layer
+        ↓
+Data Access Layer
+        ↓
+Entity Framework Core
+        ↓
+SQL Server
 ```
-Solution 'GameZoneBack' (4 of 4 projects)
+
+```text
+Solution 'GameZoneBack' (5 projects)
 │
-├── 📦 Business Layer              → Business logic, service classes
-├── 📦 Data Access Layer           → EF Core DbContext, repositories, migrations
-├── 📦 Models                      → Entities, DTOs, Enums, Validation
+├── 📦 Business Layer              → Business logic & service classes (grouped by feature)
+├── 📦 Data Access Layer           → EF Core data access, DI helper & file storage (grouped by feature)
+├── 📦 Models                      → Entities, DTOs, Enums, DbContext, Validation
 │   ├── Data/
 │   │   ├── enums/
 │   │   └── GameMarketplaceContext.cs
-│   ├── DTO/
-│   ├── Entities/
+│   ├── DTO/                       → Feature-grouped DTOs
+│   ├── Entities/                  → 39 entity classes
 │   └── Validation/
-└── 📦 GameZoneBack (API Entry)    → Controllers, Middleware, Program.cs
-    ├── Controllers/
-    ├── MiddleWare/
-    ├── appsettings.json
-    └── Program.cs
+├── 📦 GameZoneBack (API Entry)    → Feature-grouped Controllers, Middleware, Program.cs
+│   ├── Controllers/
+│   ├── MiddleWare/
+│   ├── appsettings.json
+│   └── Program.cs
+└── 📦 GameZone.Tests              → Unit tests (xUnit + Moq)
 ```
 
-✔️ Separation of concerns &nbsp;|&nbsp; ✔️ Testability &nbsp;|&nbsp; ✔️ Maintainability &nbsp;|&nbsp; ✔️ Scalability
+> **Incremental refactoring note:** Some architectural improvements are being introduced incrementally. The **`Categories`** feature currently serves as a reference implementation for interfaces (`ICategoriesService`, `ICategoriesData`), constructor dependency injection, Business/Data separation, and unit testing with `Moq`. See [Categories-Architecture-Notes.md](Categories-Architecture-Notes.md) for the before/after breakdown. Other features still use direct concrete instantiation (`new`) and are planned for gradual refactoring.
 
 ![Architecture](screenshots/Architecture.png)
 
@@ -114,22 +152,24 @@ Solution 'GameZoneBack' (4 of 4 projects)
 
 ## Project Structure
 
-```
+Each main layer is organized into feature folders (such as `Auth/`, `Categories/`, `Companies/`, `Events/`, `Games/`, `Messages/`, `News/`, `Notifications/`, `Purchases/`, `Reviews/`, `Users/`, and `Wishlist/`) to keep related files together and easier to navigate.
+
+```text
 GameZoneBack/
 │
-├── Controllers/                   # 15 API controller groups
+├── Controllers/                   # 19 controllers grouped into 12 feature folders
 ├── MiddleWare/
 │   └── ExceptionMiddleware.cs     # Global exception handling
-├── appsettings.json               # App config (no secrets)
+├── appsettings.json               # App config (development/non-secret settings)
 ├── GameZoneBack.http              # HTTP test file
-└── Program.cs                     # Service registration & HTTP pipeline
+└── Program.cs                     # DI registration & HTTP pipeline
 ```
 
 ---
 
 ## 🗃️ Database Design (ERD)
 
-The database is designed with **30+ interconnected tables** covering the full domain of a game marketplace. Every relationship is enforced at the database level with proper foreign keys.
+The database model contains **39 entity classes** representing the game marketplace and community domain, with relationships configured through Entity Framework Core (`GameMarketplaceContext`).
 
 ![ERD](screenshots/erd.png)
 
@@ -268,7 +308,7 @@ app.MapControllers();
 
 ## 📡 API Reference
 
-The full API is documented through **Swagger UI** and organized into **19 controller groups** covering 70+ endpoints. All protected endpoints require a valid JWT Bearer token (shown by the 🔒 lock icon in Swagger).
+The full API is documented through **Swagger UI** and organized into **19 controllers** grouped into **12 feature folders**. Protected endpoints require a valid JWT Bearer token (shown by the 🔒 lock icon in Swagger).
 
 ---
 
@@ -353,7 +393,7 @@ Smart filtering endpoints that scope results to the authenticated user or a spec
 
 ![Friends APIs](screenshots/apis3.png)
 
-Complete friend management system — requests, blocking, searching, and removal.
+Friend management endpoints — requests, blocking, searching, and removal.
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -414,7 +454,7 @@ Track and manage game installations per user.
 
 ### 📩 Messages
 
-Full direct messaging between users with read receipts and soft-delete support.
+Direct messaging between users with read status updates and soft-delete support.
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -457,7 +497,7 @@ Full direct messaging between users with read receipts and soft-delete support.
 
 ### 🛒 PurchasedGames
 
-Complete purchasing flow — buy, gift, track history, and manage favorites.
+Purchasing endpoints — buy, gift, view history, and manage favorites.
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -502,7 +542,7 @@ Account management — profile, credentials, password, and navbar state.
 
 ### ✅ Validation
 
-Real-time uniqueness validation before form submission — prevents duplicate registrations.
+Uniqueness validation endpoints to check email and username availability before form submission.
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -555,13 +595,18 @@ if (app.Environment.IsDevelopment())
 
 | Layer | Technology |
 |---|---|
-| Language | C# (.NET) |
+| Language & Runtime | C# (.NET 8) |
 | Framework | ASP.NET Core Web API |
-| ORM | Entity Framework Core |
+| ORM | Entity Framework Core 8 |
 | Database | Microsoft SQL Server |
 | Authentication | JWT Bearer Tokens |
+| Password Hashing | BCrypt.Net-Next |
+| Validation | FluentValidation & Data Annotations |
+| Email | MailKit |
+| Object Storage | AWSSDK.S3 (Filebase-compatible configuration) |
 | API Documentation | Swagger / OpenAPI (Swashbuckle) |
-| Architecture | 3-Tier (Controllers / Business / Data Access) |
+| Testing | xUnit & Moq |
+| Architecture | 3-Tier (Controllers / Business Layer / Data Access Layer) |
 | IDE | Visual Studio |
 
 ---
@@ -570,10 +615,10 @@ if (app.Environment.IsDevelopment())
 
 ### Prerequisites
 
-- Windows OS
-- Visual Studio 2022 or later
+- Windows OS (or any OS supporting .NET 8 SDK)
+- Visual Studio 2022 or later (or .NET CLI)
 - SQL Server (LocalDB or full instance)
-- .NET 6 / 7 / 8 SDK
+- **.NET 8 SDK**
 
 ### Setup
 
@@ -592,32 +637,33 @@ if (app.Environment.IsDevelopment())
    set JWT_SECRET_KEY=your-strong-secret-key-here
    ```
 
-3. **Update the connection string** in `appsettings.json` to point to your SQL Server instance.
+3. **Configure the database connection string** (`DefaultConnection`) in `appsettings.json` (or User Secrets) to point to your SQL Server instance.
 
-4. **Apply database migrations:**
-   ```bash
-   dotnet ef database update
-   ```
+4. **Set up the database** matching `GameMarketplaceContext` (note: this repository does not currently include an EF Core `Migrations/` folder).
 
 5. **Set the startup project** to `GameZoneBack` in Visual Studio.
 
-6. **Build and run** with `F5` — Swagger UI will open automatically in development mode.
+6. **Build and run** — Swagger UI opens in Development mode.
 
 7. **Authenticate in Swagger:** Click the **Authorize** button, register or log in via `/api/Auth/Register` and `/api/Auth/login`, then paste your JWT token as `Bearer {token}` to access protected endpoints.
+
+8. **Run unit tests:**
+   ```bash
+   dotnet test GameZone.Tests/GameZone.Tests.csproj
+   ```
 
 ---
 
 ## 🧠 What I Learned
 
-- Designing a large-scale relational database with 30+ tables and complex many-to-many relationships
-- Implementing JWT Bearer Authentication with full token validation in ASP.NET Core
-- Configuring Swagger with a custom Bearer security scheme for authenticated API documentation
-- Building a clean 3-tier architecture across 4 separate Visual Studio projects
-- Writing a custom `ExceptionMiddleware` for centralized, structured error handling
-- Designing RESTful endpoints that distinguish between public and authenticated access
-- Managing environment-based secrets securely without hardcoding sensitive values
-- Building a friend system, messaging system, notification system, and purchase/gifting flow as separate API controllers
-- Structuring a real-world domain model where users, games, purchases, events, and social features all interconnect
+- Modeling a relational domain with 39 EF Core entity classes and many-to-many relationships
+- Implementing JWT Bearer authentication and role-based authorization in ASP.NET Core
+- Configuring Swagger with a Bearer security scheme for authenticated endpoint testing
+- Organizing a 3-tier solution into feature-based folders across multiple projects
+- Writing a custom `ExceptionMiddleware` for centralized error handling
+- Separating Business Layer and Data Access Layer responsibilities using interfaces
+- Using constructor dependency injection and mocking (`Moq`) to unit test business logic without SQL Server (demonstrated in `Categories`)
+- Building interconnected API features (friends, messaging, notifications, purchasing/gifting, reviews, and wishlist)
 
 ---
 
