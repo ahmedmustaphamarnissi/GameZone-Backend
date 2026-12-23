@@ -26,6 +26,20 @@ builder.Services.AddScoped<ICategoriesData, CategoriesData>();
 builder.Services.AddScoped<ICategoriesService>(sp =>
     new clsCategories(sp.GetRequiredService<ICategoriesData>()));
 
+
+builder.Services.AddScoped<IPersonData, PersonData>();
+builder.Services.AddScoped<IPersonService>(sp =>
+    new clsPerson(sp.GetRequiredService<IPersonData>()));
+
+builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+
+builder.Services.AddScoped<IUserData, UserData>();
+builder.Services.AddScoped<IUserService>(sp =>
+    new clsUser(sp.GetRequiredService<IUserData>()));
+
+builder.Services.AddScoped<ICountriesData, CountriesData>();
+builder.Services.AddScoped<ICountryService, clsCountry>();
+
 // JwtBearerDefaults.AuthenticationScheme tells ASP.NET Core that
 // JWT Bearer authentication will be the default authentication method.
 string Secretkey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") ?? "";
@@ -73,38 +87,38 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-// ===============================
-// 1) Define the JWT Bearer security scheme
-// ===============================
-//
-// This tells Swagger that our API uses JWT Bearer authentication
-// through the HTTP Authorization header.
-options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-{
-    // The name of the HTTP header where the token will be sent.
-    Name = "Authorization",
+    // ===============================
+    // 1) Define the JWT Bearer security scheme
+    // ===============================
+    //
+    // This tells Swagger that our API uses JWT Bearer authentication
+    // through the HTTP Authorization header.
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        // The name of the HTTP header where the token will be sent.
+        Name = "Authorization",
 
 
-    // Indicates this is an HTTP authentication scheme.
-    Type = SecuritySchemeType.Http,
+        // Indicates this is an HTTP authentication scheme.
+        Type = SecuritySchemeType.Http,
 
 
-    // Specifies the authentication scheme name.
-    // Must be exactly "Bearer" for JWT Bearer tokens.
-    Scheme = "Bearer",
+        // Specifies the authentication scheme name.
+        // Must be exactly "Bearer" for JWT Bearer tokens.
+        Scheme = "Bearer",
 
 
-    // Optional metadata to describe the token format.
-    BearerFormat = "JWT",
+        // Optional metadata to describe the token format.
+        BearerFormat = "JWT",
 
 
-    // Specifies that the token is sent in the request header.
-    In = ParameterLocation.Header,
+        // Specifies that the token is sent in the request header.
+        In = ParameterLocation.Header,
 
 
-    // Text shown in Swagger UI to guide the user.
-    Description = "Enter: Bearer {your JWT token}"
-});
+        // Text shown in Swagger UI to guide the user.
+        Description = "Enter: Bearer {your JWT token}"
+    });
 
     // ===============================
     // 2) Require the Bearer scheme for secured endpoints
