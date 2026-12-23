@@ -16,11 +16,14 @@ namespace GameZoneBack.Controllers
     public class AuthController : ControllerBase
     {
 
-        private readonly IConfiguration _config;
-
-        public AuthController(IConfiguration config)
+        private readonly IPersonService _personService;
+        private readonly IUserService _userService;
+        private readonly ICountryService _countryService;
+        public AuthController(IPersonService personService, IUserService userService, ICountryService countryService)
         {
-            _config = config;
+            _personService = personService;
+            _userService = userService;
+            _countryService = countryService;
         }
 
         [HttpPost("login")]
@@ -35,7 +38,7 @@ namespace GameZoneBack.Controllers
                 return BadRequest("Missing required fields.");
 
             // Try by email first, then username
-            var person = await new clsPerson(_config).GetPersonByEmailAsync(request.EmailOrUsername);
+            var person = await _personService.GetPersonByEmailAsync(request.EmailOrUsername);
 
             string hashedPassword;
             Claim[] claims;
@@ -74,7 +77,7 @@ namespace GameZoneBack.Controllers
             else
             {
                 // Fallback to username
-                var user = await new clsUser(_config).GetUserByUserNameAsync(request.EmailOrUsername);
+                var user = await _userService.GetUserByUserNameAsync(request.EmailOrUsername);
                 if (user == null)
                     return NotFound("User not found."); // ✅ same message for both cases
                 if (!BCrypt.Net.BCrypt.Verify(request.Password, user.Password))
@@ -125,18 +128,18 @@ namespace GameZoneBack.Controllers
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
-            var PersonId = await new clsPerson(_config).GetPersonIdByEmailAsync(request.Email);
-            if(PersonId != null)
+            var PersonId = await _personService.GetPersonIdByEmailAsync(request.Email);
+            if (PersonId != null)
                 return BadRequest("the email is already used in another account");
 
-            var UserId = await new clsUser(_config).GetUserIdByEmailAsync(request.Email);
+            var UserId = await _userService.GetUserIdByEmailAsync(request.Email);
 
             if (UserId != null) return BadRequest("the user name is already used in another account");
 
-            var CountryId = await new clsCountry(_config).GetCountryIdByCountryCodeAsync(request.CountryCode);
+            var CountryId = await _countryService.GetCountryIdByCountryCodeAsync(request.CountryCode);
 
-            
-            var user = await new clsUser(_config).AddNewUserAsync(request, Convert.ToInt32(CountryId));
+
+            var user = await _userService.AddNewUserAsync(request, Convert.ToInt32(CountryId));
             if (user != null)
             {
                 var claims = new[]
