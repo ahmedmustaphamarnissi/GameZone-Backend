@@ -3,23 +3,24 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Data_Access_Layer;
 using Microsoft.Extensions.Configuration;
 
 namespace Business_Layer
 {
-    public class clsCountry : BaseService
+    public class clsCountry : ICountryService
     {
-        
+        private readonly ICountriesData _countriesData;
 
-        public clsCountry(IConfiguration config) : base(config)
+        public clsCountry(ICountriesData countriesData)
         {
-            
+            _countriesData = countriesData;
         }
 
         public async Task<int?> GetCountryIdByCountryCodeAsync(string countryCode)
         {
-            var Id = await new Data_Access_Layer.CountriesData(_config).GetCountryIdByCountryCodeAsync(countryCode);
-            if(Id == null) 
+            var Id = await _countriesData.GetCountryIdByCountryCodeAsync(countryCode);
+            if (Id == null)
                 throw new ArgumentException("Country code not found.");
             return Id;
         }
