@@ -12,7 +12,7 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class UserData : BaseData
+public class UserData : BaseData, IUserData
 {
     public UserData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage) { }
 
@@ -129,7 +129,7 @@ public class UserData : BaseData
 
         public DateTime? Date { get; set; }
     }
-    public async Task<ProfileDTO?> GetUserProfile(
+    public async Task<ProfileDTO?> GetUserProfileAsync(
     int Id,
     bool IsMyProfile = false,
     int? myId = null)
