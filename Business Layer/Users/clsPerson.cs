@@ -9,43 +9,45 @@ using Microsoft.Extensions.Configuration;
 using Models.Data.enums;
 using Models.DTO;
 
-namespace Business_Layer
+namespace Business_Layer;
+
+public class clsPerson : IPersonService
 {
-    public class clsPerson : BaseService
+    private readonly IPersonData _personData;
+
+    public clsPerson(IPersonData personData)
     {
-        public clsPerson(IConfiguration config) : base(config) { }
-        async public Task<Person?> GetPersonByEmailAsync(string Email)
-        {
-            var personData = new PersonData(_config);
-            var person = await personData.GetPersonByEmailAsync(Email);
-            
-            return person;
-        }
-
-        async public Task<Person?> AddNewPersonAsync(PersonDTO personData)
-        {
-
-            var per = new Person
-            {
-                FirstName = personData.FirstName,
-                LastName = personData.LastName,
-                Email = personData.Email,
-                CountryId = personData.CountryId,
-                DateOfBirth = personData.DateOfBirth,
-                GradeId = (int)PersonGrade.Customer
-            };
-            var Data = new PersonData(_config);
-            Person? person = await Data.AddNewPerson(per);
-            if (person == null)
-                throw new ArgumentException("person is not added");
-            return person;
-        }
-
-        public async Task<int?> GetPersonIdByEmailAsync(string Email)
-        {
-            var Data = new PersonData(_config);
-            return await Data.GetPersonIdByEmailAsync(Email);
-        }
-
+        _personData = personData;
     }
+    public clsPerson(IConfiguration config) : this(new PersonData(config)) { }
+    async public Task<Person?> GetPersonByEmailAsync(string Email)
+    {
+        var person = await _personData.GetPersonByEmailAsync(Email);
+
+        return person;
+    }
+
+    async public Task<Person?> AddNewPersonAsync(PersonDTO personData)
+    {
+
+        var per = new Person
+        {
+            FirstName = personData.FirstName,
+            LastName = personData.LastName,
+            Email = personData.Email,
+            CountryId = personData.CountryId,
+            DateOfBirth = personData.DateOfBirth,
+            GradeId = (int)PersonGrade.Customer
+        };
+        Person? person = await _personData.AddNewPerson(per);
+        if (person == null)
+            throw new ArgumentException("person is not added");
+        return person;
+    }
+
+    public async Task<int?> GetPersonIdByEmailAsync(string Email)
+    {
+        return await _personData.GetPersonIdByEmailAsync(Email);
+    }
+
 }

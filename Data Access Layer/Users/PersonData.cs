@@ -10,7 +10,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace Data_Access_Layer;
 
-public class PersonData : BaseData
+public class PersonData : BaseData, IPersonData
 {
     public PersonData(IConfiguration config) : base(config) { }
 
