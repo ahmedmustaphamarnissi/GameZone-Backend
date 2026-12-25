@@ -10,14 +10,14 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class CompaniesData : BaseData
+public class CompaniesData : BaseData, ICompaniesData
 {
     public CompaniesData(IConfiguration config) : base(config)
     {
 
     }
 
-    public async Task<List<CompaniesDTO>?> getCompaniesAsync(int PageNumber , int PageSize, PublishersOrderBy order)
+    public async Task<List<CompaniesDTO>?> getCompaniesAsync(int PageNumber, int PageSize, PublishersOrderBy order)
     {
         using var context = CreateDbContext();
         var query = context.Companies.AsNoTracking().Skip((PageNumber - 1) * PageSize)
@@ -74,8 +74,7 @@ public class CompaniesData : BaseData
             }).ToListAsync();
         return data;
     }
-
-    public async Task<List<CompaniesDTO>?> getCompaniesBySearchAsync(int PageSize , string search)
+    public async Task<List<CompaniesDTO>?> getCompaniesBySearchAsync(int PageSize, string search)
     {
         using var context = CreateDbContext();
         var data = await context.Companies.AsNoTracking().Where(g => g.CompanyName.Contains(search)).Skip(0)
@@ -126,7 +125,7 @@ public class CompaniesData : BaseData
                 averageRating = c.Games
                     .SelectMany(g => g.Reviews)
                     .Average(r => (double?)r.Review1) ?? 0,
-                totalReviews = context.Games.Where(g=> g.CompanyId == id).Select(g=> g.Reviews.Count()).FirstOrDefault(),
+                totalReviews = context.Games.Where(g => g.CompanyId == id).Select(g => g.Reviews.Count()).FirstOrDefault(),
                 // Featured Games
                 games = c.Games
                     .OrderByDescending(g => g.PurchasedGames.Count())

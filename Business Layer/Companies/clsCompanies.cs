@@ -10,17 +10,20 @@ using Models.DTO;
 
 namespace Business_Layer;
 
-public class clsCompanies : BaseService
+public class clsCompanies : ICompaniesService
 {
-    public clsCompanies(IConfiguration config) : base(config)
+    private readonly ICompaniesData _companiesData;
+    public clsCompanies(ICompaniesData companiesData)
+    {
+        _companiesData = companiesData;
+    }
+    public clsCompanies(IConfiguration config) : this(new CompaniesData(config))
     {
 
     }
-
-    public async Task<List<CompaniesDTO>?> getCompaniesAsync(int pageNumber, int pageSize , PublishersOrderBy order)
+    public async Task<List<CompaniesDTO>?> getCompaniesAsync(int pageNumber, int pageSize, PublishersOrderBy order)
     {
-        var Data = new Data_Access_Layer.CompaniesData(_config);
-        List<CompaniesDTO>? companies = await Data.getCompaniesAsync(pageNumber, pageSize,order);
+        List<CompaniesDTO>? companies = await _companiesData.getCompaniesAsync(pageNumber, pageSize, order);
         if (companies == null)
             throw new ArgumentException("companies are not found");
         return companies;
@@ -28,8 +31,7 @@ public class clsCompanies : BaseService
 
     public async Task<List<CompaniesDTO>?> getCompaniesBySearchAsync(int PageSize, string search)
     {
-        var Data = new Data_Access_Layer.CompaniesData(_config);
-        List<CompaniesDTO>? companies = await Data.getCompaniesBySearchAsync(PageSize,search);
+        List<CompaniesDTO>? companies = await _companiesData.getCompaniesBySearchAsync(PageSize, search);
         if (companies == null)
             throw new ArgumentException("companies are not found");
         return companies;
@@ -37,13 +39,12 @@ public class clsCompanies : BaseService
 
     public async Task<bool> CheckIfCompanyExist(int Id)
     {
-        return await new CompaniesData(_config).CheckIfCompanyExist(Id);
+        return await _companiesData.CheckIfCompanyExist(Id);
     }
 
     public async Task<CompanyDetailsDTO?> getCompanyDetailsAsync(int Id)
     {
-        var Data = new Data_Access_Layer.CompaniesData(_config);
-        CompanyDetailsDTO? company = await Data.GetCompanyDetailsAsync(Id);
+        CompanyDetailsDTO? company = await _companiesData.GetCompanyDetailsAsync(Id);
         if (company == null)
             throw new ArgumentException("company details are not found");
         return company;
