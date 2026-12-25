@@ -1,22 +1,14 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using GameZoneBack.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.Extensions.Configuration;
 using Models.Data.enums;
 using Models.Data.enums.Sorts;
 using Models.DTO;
 using Models.DTO.Filter;
-using static System.Net.WebRequestMethods;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Data_Access_Layer;
 
-public class GamesData : BaseData
+public class GamesData : BaseData, IGamesData
 {
     public GamesData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {
