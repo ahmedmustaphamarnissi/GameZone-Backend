@@ -40,6 +40,31 @@ builder.Services.AddScoped<IUserService>(sp =>
 builder.Services.AddScoped<ICountriesData, CountriesData>();
 builder.Services.AddScoped<ICountryService, clsCountry>();
 
+builder.Services.AddScoped<IDevicesData, DevicesData>();
+builder.Services.AddScoped<IDevicesService, clsDevices>();
+
+builder.Services.AddScoped<IFeatureData, FeatureData>();
+builder.Services.AddScoped<IFeatureService>(sp =>
+    new clsFeature(sp.GetRequiredService<IFeatureData>()));
+
+builder.Services.AddScoped<ILanguageData, languageData>();
+builder.Services.AddScoped<ILanguageService, clsLanguage>();
+
+builder.Services.AddScoped<IGamesData, GamesData>();
+builder.Services.AddScoped<IGamesService>(sp =>
+    new clsGames(
+        sp.GetRequiredService<IGamesData>(),
+        sp.GetRequiredService<ICategoriesData>(),
+        sp.GetRequiredService<ICompaniesData>(),
+        sp.GetRequiredService<IDevicesData>(),
+        sp.GetRequiredService<IFeatureData>(),
+        sp.GetRequiredService<ILanguageData>()
+    ));
+
+builder.Services.AddScoped<ICompaniesData, CompaniesData>();
+builder.Services.AddScoped<ICompaniesService>(sp =>
+    new clsCompanies(sp.GetRequiredService<ICompaniesData>()));
+
 // JwtBearerDefaults.AuthenticationScheme tells ASP.NET Core that
 // JWT Bearer authentication will be the default authentication method.
 string Secretkey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") ?? "";

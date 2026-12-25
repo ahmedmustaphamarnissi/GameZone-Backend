@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,7 +9,7 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class DevicesData : BaseData
+public class DevicesData : BaseData, IDevicesData
 {
     public DevicesData(IConfiguration config) : base(config)
     {
