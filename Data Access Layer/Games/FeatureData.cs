@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,7 +9,7 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class FeatureData : BaseData
+public class FeatureData : BaseData, IFeatureData
 {
     public FeatureData(IConfiguration config) : base(config)
     {
