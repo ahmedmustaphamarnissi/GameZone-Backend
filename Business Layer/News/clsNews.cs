@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.ConstrainedExecution;
@@ -13,14 +13,20 @@ using Models.DTO.Auth;
 
 namespace Business_Layer;
 
-public class clsNews : BaseService
+public class clsNews : INewsService
 {
+    private readonly INewsData _newsData;
+    private readonly IFriendRequestsData _friendRequestsData;
 
-    public clsNews(IConfiguration config ) : base(config) { }
+    public clsNews(INewsData newsData, IFriendRequestsData friendRequestsData)
+    {
+        _newsData = newsData;
+        _friendRequestsData = friendRequestsData;
+    }
+
     public async Task<List<PublicNewsDTO>?> GetPublicNews(int page , int items)
     {
-        var Data = new NewsData(_config);
-        List<PublicNewsDTO>? news = await Data.GetPublicNewsAsync(page, items);
+        List<PublicNewsDTO>? news = await _newsData.GetPublicNewsAsync(page, items);
         if (news == null)
             throw new ArgumentException("news are not found");
         return news;
@@ -29,11 +35,11 @@ public class clsNews : BaseService
     public async Task<UserCommunityDTO?> GetUserCommunityAsync(int userId)
     {
         var res = new UserCommunityDTO();
-        res.news = await new NewsData(_config).GetPublicNewsAsync(1, 8);
+        res.news = await _newsData.GetPublicNewsAsync(1, 8);
         if (res.news == null)
             throw new ArgumentException("error founding news");
-        res.users = await new FriendRequestsData(_config).GetUsersYouMightKhnowAsync(userId);
-        res.friendsActivities = await new FriendRequestsData(_config).GetFriendsRecentActivitiesAsync(userId);
+        res.users = await _friendRequestsData.GetUsersYouMightKhnowAsync(userId);
+        res.friendsActivities = await _friendRequestsData.GetFriendsRecentActivitiesAsync(userId);
 
         if(res == null)
             throw new ArgumentException("error founding news"); 

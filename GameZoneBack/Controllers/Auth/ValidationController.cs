@@ -1,4 +1,4 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -16,11 +16,13 @@ namespace GameZoneBack.Controllers
     public class ValidationController : ControllerBase
     {
 
-        private readonly IConfiguration _config;
+        private readonly IPersonService _personService;
+        private readonly IUserService _userService;
 
-        public ValidationController(IConfiguration config)
+        public ValidationController(IPersonService personService, IUserService userService)
         {
-            _config = config;
+            _personService = personService;
+            _userService = userService;
         }
 
         [HttpPost("Email")]
@@ -33,7 +35,7 @@ namespace GameZoneBack.Controllers
             string pattern = @"^[^\s@]+@[^\s@]+\.[^\s@]+$";
             if (string.IsNullOrEmpty(Email) || !Regex.IsMatch(Email, pattern))
                 return BadRequest("Email must be valid");
-            var PersonId = await new clsPerson(_config).GetPersonIdByEmailAsync(Email);
+            var PersonId = await _personService.GetPersonIdByEmailAsync(Email);
 
             if (PersonId != null)
                 return BadRequest("email is already used");
@@ -51,7 +53,7 @@ namespace GameZoneBack.Controllers
         {
             if (string.IsNullOrEmpty(UserName))
                 return BadRequest("User name must be valid");
-            var UserId = await new clsUser(_config).GetUserIdByEmailAsync(UserName);
+            var UserId = await _userService.GetUserIdByEmailAsync(UserName);
 
             if (UserId != null)
                 return BadRequest("User name is already used");

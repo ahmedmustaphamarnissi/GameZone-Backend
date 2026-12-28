@@ -12,7 +12,7 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class ReviewData : BaseData
+public class ReviewData : BaseData, IReviewData
 {
     public ReviewData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {

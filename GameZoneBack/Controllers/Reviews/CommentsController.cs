@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Data_Access_Layer;
+using Business_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,13 +12,18 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class CommentsController : ControllerBase
     {
-        private readonly IConfiguration _config;
-        private readonly IFileStorageService _fileStorage;
+        private readonly IGamesService _gamesService;
+        private readonly IUserService _userService;
+        private readonly ICommentsService _commentsService;
 
-        public CommentsController(IConfiguration config, IFileStorageService fileStorage)
+        public CommentsController(
+            IGamesService gamesService,
+            IUserService userService,
+            ICommentsService commentsService)
         {
-            _config = config;
-            _fileStorage = fileStorage;
+            _gamesService = gamesService;
+            _userService = userService;
+            _commentsService = commentsService;
         }
 
         [HttpPost]
@@ -32,16 +37,16 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> AddNewComment([FromBody] CommentPostDTO comment)
         {
 
-            var checkForGame = await new Business_Layer.clsGames(_config).CheckIfGameExist(comment.gameId);
+            var checkForGame = await _gamesService.CheckIfGameExist(comment.gameId);
             if (checkForGame == false)
                 return NotFound("not found a game with this id");
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(comment.userId);
+            var checkForUser = await _userService.CheckIfUserExist(comment.userId);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
             int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (userId != comment.userId)
                 return StatusCode(StatusCodes.Status403Forbidden, "You can't add a comment for another user.");
-            var res = await new Business_Layer.clsComments(_config, _fileStorage).AddCommentAsync(comment);
+            var res = await _commentsService.AddCommentAsync(comment);
             return Ok(res);
         }
 
@@ -55,13 +60,13 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> GetComments([FromQuery] CommentsRequest comment)
         {
 
-            var checkForGame = await new Business_Layer.clsGames(_config).CheckIfGameExist(comment.gameId);
+            var checkForGame = await _gamesService.CheckIfGameExist(comment.gameId);
             if (checkForGame == false)
                 return NotFound("not found a game with this id");
             int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (userId == null)
                 return StatusCode(StatusCodes.Status403Forbidden, "access denied");
-            var res = await new Business_Layer.clsComments(_config, _fileStorage).GetCommentsAsync(comment, userId);
+            var res = await _commentsService.GetCommentsAsync(comment, userId);
             return Ok(res);
         }
 
@@ -79,7 +84,7 @@ namespace GameZoneBack.Controllers
             try
             {
                 int? commentUserId =
-                    await new Business_Layer.clsComments(_config, _fileStorage)
+                    await _commentsService
                         .GetUserIdByCommentIdAsync(CommentId);
 
                 if (commentUserId == null)
@@ -102,7 +107,7 @@ namespace GameZoneBack.Controllers
 
             try
             {
-                bool res = await new Business_Layer.clsComments(_config, _fileStorage).DeleteCommentAsync(CommentId);
+                bool res = await _commentsService.DeleteCommentAsync(CommentId);
 
                 if (!res)
                     return StatusCode(StatusCodes.Status500InternalServerError, "Comment is not deleted");
@@ -129,7 +134,7 @@ namespace GameZoneBack.Controllers
             try
             {
                 int? commentUserId =
-                    await new Business_Layer.clsComments(_config, _fileStorage)
+                    await _commentsService
                         .GetUserIdByCommentIdAsync(newComment.commentId);
 
                 if (commentUserId == null)
@@ -146,7 +151,7 @@ namespace GameZoneBack.Controllers
 
             try
             {
-                var res = await new Business_Layer.clsComments(_config, _fileStorage).UpdateCommentAsync(newComment);
+                var res = await _commentsService.UpdateCommentAsync(newComment);
 
                 if (res == null)
                     return StatusCode(StatusCodes.Status500InternalServerError, "Comment is not updated");

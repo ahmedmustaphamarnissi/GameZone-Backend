@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,7 +14,7 @@ using static System.Net.WebRequestMethods;
 
 namespace Data_Access_Layer
 {
-    public class WishlistData : BaseData
+    public class WishlistData : BaseData, IWishlistData
     {
         public WishlistData(IConfiguration config) : base(config)
         {

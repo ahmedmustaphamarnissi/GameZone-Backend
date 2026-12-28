@@ -1,4 +1,4 @@
-﻿
+
 using GameZoneBack.Models;
 using Models.DTO;
 using Models.DTO.Auth;
@@ -20,4 +20,5 @@ public interface IUserData
     public Task<bool?> InactiveUserAccount(int userId);
     public Task<bool?> ChangeUserPassword(int userId, string Password);
     public Task<bool?> ChangeUserCredentialsAsync(int userId, UpdateUserDTO request);
+    public Task<string?> GetUserNameById(int userId);
 }

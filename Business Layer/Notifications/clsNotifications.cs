@@ -10,27 +10,27 @@ using static Business_Layer.clsNotifications;
 
 namespace Business_Layer;
 
-public class clsNotifications : BaseService
+public class clsNotifications : INotificationsService
 {
-   
-    public clsNotifications(IConfiguration config, IFileStorageService? fileStorage = null)
-        : base(config, fileStorage)
+    private readonly INotificationsData _notificationsData;
+
+    public clsNotifications(INotificationsData notificationsData)
     {
+        _notificationsData = notificationsData;
     }
 
     public async Task<NavbarStateDTO?> GetNavbarStateAsync(int userId)
     {
-        return await new Data_Access_Layer.NotificationsData(_config, _fileStorage).GetNavbarStateAsync(userId);
+        return await _notificationsData.GetNavbarStateAsync(userId);
     }
 
     public async Task<bool?> ReadUserNotificationsAsync(int userId)
     {
-        return await new Data_Access_Layer.NotificationsData(_config, _fileStorage).ReadUserNotificationsAsync(userId);
+        return await _notificationsData.ReadUserNotificationsAsync(userId);
     }
     public async Task<NotificationsResponseDTO?> GetUserNotificationsAsync
         (int userId, int pageNumber, int pageSize)
     {
-        return await new Data_Access_Layer.NotificationsData(_config, _fileStorage).
-            GetUserNotificationsAsync(userId, pageNumber, pageSize);
+        return await _notificationsData.GetUserNotificationsAsync(userId, pageNumber, pageSize);
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,7 +9,7 @@ using Models.DTO.Auth;
 
 namespace Data_Access_Layer;
 
-public class NewsData : BaseData
+public class NewsData : BaseData, INewsData
 {
     public NewsData(IConfiguration config) : base(config) { }
     

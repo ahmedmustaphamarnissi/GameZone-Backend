@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,7 +10,7 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class EventsData : BaseData
+public class EventsData : BaseData, IEventsData
 {
     public EventsData(IConfiguration config) : base(config)
     {

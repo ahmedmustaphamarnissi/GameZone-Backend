@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,7 +11,7 @@ using Models.Data.enums;
 
 namespace Data_Access_Layer;
 
-public class InstalationGamesData : BaseData
+public class InstalationGamesData : BaseData, IInstalationGamesData
 {
     public InstalationGamesData(IConfiguration config) : base(config)
     {

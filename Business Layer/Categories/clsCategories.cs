@@ -26,14 +26,6 @@ public class clsCategories : ICategoriesService
         _categoriesData = categoriesData;
     }
 
-    // Temporary compatibility constructor so unrelated controllers
-    // (GamesController and filtrationController) continue to compile
-    // without refactoring the rest of the project.
-    public clsCategories(IConfiguration config)
-        : this(new CategoriesData(config))
-    {
-    }
-
     public async Task<List<CategoriesDTO>?> GetCategoriesAsync()
     {
         var data = await _categoriesData.GetCategoriesAsync();

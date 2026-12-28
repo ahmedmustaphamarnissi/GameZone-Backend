@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Data_Access_Layer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Models.Data.enums.Sorts;
@@ -10,11 +11,11 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class CompaniesController : ControllerBase
     {
-        private readonly IConfiguration _config;
+        private readonly ICompaniesService _companiesService;
 
-        public CompaniesController(IConfiguration config)
+        public CompaniesController(ICompaniesService companiesService)
         {
-            _config = config;
+            _companiesService = companiesService;
         }
 
         [HttpGet]
@@ -25,7 +26,7 @@ namespace GameZoneBack.Controllers
 
         public async Task<IActionResult> GetCategoriesAsync(int pageNumber, int pageSize, PublishersOrderBy order)
         {
-            var data = await new Business_Layer.clsCompanies(_config).getCompaniesAsync(pageNumber,pageSize, order);
+            var data = await _companiesService.getCompaniesAsync(pageNumber,pageSize, order);
             if (data.Count == 0)
                 return BadRequest("companies Not found");
             return Ok(data);
@@ -38,7 +39,7 @@ namespace GameZoneBack.Controllers
 
         public async Task<IActionResult> GetCategoriesAsync(string search, int pageSize = 12 )
         {
-            var data = await new Business_Layer.clsCompanies(_config).getCompaniesBySearchAsync(pageSize, search);
+            var data = await _companiesService.getCompaniesBySearchAsync(pageSize, search);
             if (data.Count == 0)
                 return BadRequest("companies Not found");
             return Ok(data);
@@ -54,11 +55,11 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> GetGamesByPublisherWithFiltrationAsync([FromRoute(Name = "id")] int Id)
         {
 
-            var check = await new Business_Layer.clsCompanies(_config).CheckIfCompanyExist(Id);
+            var check = await _companiesService.CheckIfCompanyExist(Id);
             if (check == false)
                 return NotFound("not found a company with this id");
 
-            var data = await new Business_Layer.clsCompanies(_config).getCompanyDetailsAsync(Id);
+            var data = await _companiesService.getCompanyDetailsAsync(Id);
             if (data == null)
                 return NotFound("company details are not found");
             return Ok(data);

@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
+using Business_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -10,12 +11,11 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class PaymentMethodsController : ControllerBase
     {
+        private readonly IPaymentMethodsService _paymentMethodsService;
 
-        private readonly IConfiguration _config;
-
-        public PaymentMethodsController(IConfiguration config)
+        public PaymentMethodsController(IPaymentMethodsService paymentMethodsService)
         {
-            _config = config;
+            _paymentMethodsService = paymentMethodsService;
         }
 
 
@@ -40,7 +40,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var data = await new Business_Layer.clsPaymentMethods(_config).GetUserCardsAsync(currentUserId);
+            var data = await _paymentMethodsService.GetUserCardsAsync(currentUserId);
             if (data == null)
                 return NotFound("User not found.");
             //cards can be empty (user don't have any card)
@@ -62,7 +62,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            bool? result = await new Business_Layer.clsPaymentMethods(_config)
+            bool? result = await _paymentMethodsService
                 .ChangeDefaultCardAsync(cardId, currentUserId);
 
             if (result == null)

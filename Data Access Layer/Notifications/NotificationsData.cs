@@ -11,7 +11,7 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class NotificationsData : BaseData
+public class NotificationsData : BaseData, INotificationsData
 {
     public NotificationsData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {

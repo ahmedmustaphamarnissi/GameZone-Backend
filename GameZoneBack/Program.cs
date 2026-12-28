@@ -16,26 +16,16 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDataAccess(builder.Configuration);
 
-// Dependency Injection registration for the Categories reference feature:
-// - AddScoped creates one instance per HTTP request.
-// - When ASP.NET Core creates CategoriesController, it sees it needs ICategoriesService.
-// - We use a factory lambda for clsCategories because it temporarily has two constructors
-//   (one for DI with ICategoriesData, and one for legacy callers using IConfiguration).
-//   Using a factory explicitly tells DI which constructor to call.
 builder.Services.AddScoped<ICategoriesData, CategoriesData>();
-builder.Services.AddScoped<ICategoriesService>(sp =>
-    new clsCategories(sp.GetRequiredService<ICategoriesData>()));
-
+builder.Services.AddScoped<ICategoriesService, clsCategories>();
 
 builder.Services.AddScoped<IPersonData, PersonData>();
-builder.Services.AddScoped<IPersonService>(sp =>
-    new clsPerson(sp.GetRequiredService<IPersonData>()));
+builder.Services.AddScoped<IPersonService, clsPerson>();
 
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 
 builder.Services.AddScoped<IUserData, UserData>();
-builder.Services.AddScoped<IUserService>(sp =>
-    new clsUser(sp.GetRequiredService<IUserData>()));
+builder.Services.AddScoped<IUserService, clsUser>();
 
 builder.Services.AddScoped<ICountriesData, CountriesData>();
 builder.Services.AddScoped<ICountryService, clsCountry>();
@@ -44,26 +34,51 @@ builder.Services.AddScoped<IDevicesData, DevicesData>();
 builder.Services.AddScoped<IDevicesService, clsDevices>();
 
 builder.Services.AddScoped<IFeatureData, FeatureData>();
-builder.Services.AddScoped<IFeatureService>(sp =>
-    new clsFeature(sp.GetRequiredService<IFeatureData>()));
+builder.Services.AddScoped<IFeatureService, clsFeature>();
 
 builder.Services.AddScoped<ILanguageData, languageData>();
 builder.Services.AddScoped<ILanguageService, clsLanguage>();
 
 builder.Services.AddScoped<IGamesData, GamesData>();
-builder.Services.AddScoped<IGamesService>(sp =>
-    new clsGames(
-        sp.GetRequiredService<IGamesData>(),
-        sp.GetRequiredService<ICategoriesData>(),
-        sp.GetRequiredService<ICompaniesData>(),
-        sp.GetRequiredService<IDevicesData>(),
-        sp.GetRequiredService<IFeatureData>(),
-        sp.GetRequiredService<ILanguageData>()
-    ));
+builder.Services.AddScoped<IGamesService, clsGames>();
 
 builder.Services.AddScoped<ICompaniesData, CompaniesData>();
-builder.Services.AddScoped<ICompaniesService>(sp =>
-    new clsCompanies(sp.GetRequiredService<ICompaniesData>()));
+builder.Services.AddScoped<ICompaniesService, clsCompanies>();
+
+builder.Services.AddScoped<IWishlistData, WishlistData>();
+builder.Services.AddScoped<IWishlistService, clsWishlist>();
+
+builder.Services.AddScoped<IPurshasedGamesData, PurshasedGamesData>();
+builder.Services.AddScoped<IPurshasedGamesService, clsPurshasedGames>();
+
+builder.Services.AddScoped<INotificationsData, NotificationsData>();
+builder.Services.AddScoped<INotificationsService, clsNotifications>();
+
+builder.Services.AddScoped<IFriendRequestsData, FriendRequestsData>();
+builder.Services.AddScoped<IFriendRequestsService, clsFriendRequests>();
+
+builder.Services.AddScoped<IReviewData, ReviewData>();
+builder.Services.AddScoped<IReviewService, clsReview>();
+
+builder.Services.AddScoped<IMessagesData, MessagesData>();
+builder.Services.AddScoped<IMessagesService, clsMessages>();
+
+builder.Services.AddScoped<IPaymentMethodsData, PaymentMethodsData>();
+builder.Services.AddScoped<IPaymentMethodsService, clsPaymentMethods>();
+
+builder.Services.AddScoped<IEmailService, clsEmailService>();
+
+builder.Services.AddScoped<IEventsData, EventsData>();
+builder.Services.AddScoped<IEventsService, clsEvents>();
+
+builder.Services.AddScoped<IInstalationGamesData, InstalationGamesData>();
+builder.Services.AddScoped<IInstalationGamesService, clsInstalationGames>();
+
+builder.Services.AddScoped<INewsData, NewsData>();
+builder.Services.AddScoped<INewsService, clsNews>();
+
+builder.Services.AddScoped<ICommentsData, CommentsData>();
+builder.Services.AddScoped<ICommentsService, clsComments>();
 
 // JwtBearerDefaults.AuthenticationScheme tells ASP.NET Core that
 // JWT Bearer authentication will be the default authentication method.

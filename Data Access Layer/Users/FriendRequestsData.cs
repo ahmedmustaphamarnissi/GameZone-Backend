@@ -12,7 +12,7 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class FriendRequestsData : BaseData
+public class FriendRequestsData : BaseData, IFriendRequestsData
 {
     public FriendRequestsData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {

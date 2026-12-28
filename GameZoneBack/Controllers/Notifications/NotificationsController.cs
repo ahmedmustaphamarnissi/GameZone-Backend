@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Data_Access_Layer;
+using Business_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,13 +12,11 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class NotificationsController : ControllerBase
     {
-        private readonly IConfiguration _config;
-        private readonly IFileStorageService _fileStorage;
+        private readonly INotificationsService _notificationsService;
 
-        public NotificationsController(IConfiguration config, IFileStorageService fileStorage)
+        public NotificationsController(INotificationsService notificationsService)
         {
-            _config = config;
-            _fileStorage = fileStorage;
+            _notificationsService = notificationsService;
         }
 
         [HttpPut("read")]
@@ -34,7 +32,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            bool? anser = await new Business_Layer.clsNotifications(_config, _fileStorage).ReadUserNotificationsAsync(currentUserId);
+            bool? anser = await _notificationsService.ReadUserNotificationsAsync(currentUserId);
             if (anser == null)
                 return NotFound("user is not found");
             return Ok(new { message = "notifications are read successfully" });
@@ -56,7 +54,7 @@ namespace GameZoneBack.Controllers
             if (pageNumber <= 0 || pageSize <= 0)
                 return BadRequest("pageNumber and pageSize must be greater than 0");
 
-            var notifications = await new Business_Layer.clsNotifications(_config, _fileStorage).
+            var notifications = await _notificationsService.
                 GetUserNotificationsAsync(currentUserId, pageNumber, pageSize);
             if (notifications == null)
                 return NotFound("user is not found");
