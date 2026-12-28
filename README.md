@@ -32,20 +32,19 @@ It is **not** a deployed commercial or production system; it is under active dev
 
 GameZone is an **actively developed portfolio and learning project**. Some parts of the codebase are already implemented, while architectural improvements and broader test coverage are being introduced incrementally.
 
-| Area | Status | Notes |
-|---|---|---|
-| ASP.NET Core Web API (19 controllers) | **Implemented** | Organized by feature across 12 folders under `Controllers/`. |
-| Entity Framework Core & SQL Server model | **Implemented** | `GameMarketplaceContext` with 39 entity classes in `Models/Entities/`. |
-| JWT authentication & role-based authorization | **Implemented** | Token validation configured in `Program.cs`; `JWT_SECRET_KEY` read from environment variables. |
-| Swagger / OpenAPI documentation | **Implemented** | Configured with Bearer security scheme in Development mode. |
-| Global exception middleware & CORS | **Implemented** | `ExceptionMiddleware` and `GameZoneApiCorsPolicy`. |
-| Feature-based folder organization | **Implemented** | Controllers, Business Layer, Data Access Layer, and DTOs grouped by feature. |
-| File storage & email integration | **Implemented** | `AWSSDK.S3` (Filebase-compatible options) and `MailKit` email service. |
-| 3-tier architecture | **Implemented** | `Controllers` → `Business Layer` → `Data Access Layer` → `EF Core / SQL Server`. |
-| Interfaces & Dependency Injection | **In progress** | Introduced in `Categories` (`ICategoriesService`, `ICategoriesData`) as a reference implementation; other features still instantiate concrete classes with `new`. |
-| Unit testing (`xUnit` + `Moq`) | **In progress** | 6 unit tests covering `Categories` plus 1 placeholder/existing `loginTest`; broader feature coverage is planned. |
-| Environment/secret management cleanup | **Planned** | Move any remaining scaffolded connection string references out of source code and rely consistently on configuration/User Secrets/environment variables. |
-| Consistent refactoring across remaining features | **Planned** | Apply the `Categories` DI and testing pattern incrementally to larger features (Games, Users, Purchases, etc.). |
+| Area                                          | Status          | Notes                                                                                                                                                     |
+| --------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ASP.NET Core Web API (19 controllers)         | **Implemented** | Organized by feature across 12 folders under `Controllers/`.                                                                                              |
+| Entity Framework Core & SQL Server model      | **Implemented** | `GameMarketplaceContext` with 39 entity classes in `Models/Entities/`.                                                                                    |
+| JWT authentication & role-based authorization | **Implemented** | Token validation configured in `Program.cs`; `JWT_SECRET_KEY` read from environment variables.                                                            |
+| Swagger / OpenAPI documentation               | **Implemented** | Configured with Bearer security scheme in Development mode.                                                                                               |
+| Global exception middleware & CORS            | **Implemented** | `ExceptionMiddleware` and `GameZoneApiCorsPolicy`.                                                                                                        |
+| Feature-based folder organization             | **Implemented** | Controllers, Business Layer, Data Access Layer, and DTOs grouped by feature.                                                                              |
+| File storage & email integration              | **Implemented** | `AWSSDK.S3` (Filebase-compatible options) and `MailKit` email service.                                                                                    |
+| 3-tier architecture                           | **Implemented** | `Controllers` → `Business Layer` → `Data Access Layer` → `EF Core / SQL Server`.                                                                          |
+| Interfaces & Dependency Injection             | **Implemented** | Applied across all controllers, business services, and data access classes (`IService` / `IData` interfaces registered in `Program.cs` with `AddScoped`). |
+| Unit testing (`xUnit` + `Moq`)                | **In progress** | Unit tests covering `Categories` and `Auth` login; broader feature coverage is planned.                                                                   |
+| Environment/secret management cleanup         | **Planned**     | Move any remaining scaffolded connection string references out of source code and rely consistently on configuration/User Secrets/environment variables.  |
 
 ---
 
@@ -55,7 +54,8 @@ GameZone is an **actively developed portfolio and learning project**. Some parts
 - Role-based authorization on protected endpoints (e.g., `Customer` role checks)
 - Swagger UI with Bearer security scheme configured for testing protected endpoints
 - **3-Tier Architecture** organized by feature: `Controllers` → `Business Layer` → `Data Access Layer`
-- Incremental **Dependency Injection & Unit Testing** demonstrated with the `Categories` reference implementation (`ICategoriesService`, `ICategoriesData`, `xUnit`, `Moq`)
+- Full **Dependency Injection** across Controllers, Business Layer, and Data Access Layer using `IService` / `IData` interfaces registered in `Program.cs`
+- Unit testing with **xUnit** and **Moq** (currently covering `Categories` and `Auth` login)
 - Custom **ExceptionMiddleware** for centralized error handling
 - CORS policy configured (`GameZoneApiCorsPolicy`)
 - **39 EF Core entity classes** modeling games, users, purchases, friends, notifications, messages, events, reviews, and more
@@ -144,7 +144,7 @@ Solution 'GameZoneBack' (5 projects)
 └── 📦 GameZone.Tests              → Unit tests (xUnit + Moq)
 ```
 
-> **Incremental refactoring note:** Some architectural improvements are being introduced incrementally. The **`Categories`** feature currently serves as a reference implementation for interfaces (`ICategoriesService`, `ICategoriesData`), constructor dependency injection, Business/Data separation, and unit testing with `Moq`. See [Categories-Architecture-Notes.md](Categories-Architecture-Notes.md) for the before/after breakdown. Other features still use direct concrete instantiation (`new`) and are planned for gradual refactoring.
+> **Dependency Injection:** All controllers, business services, and data access classes use interface-based constructor injection (`Controller` → `IService` → `Business Layer` → `IData` → `Data Access Layer`), registered with `AddScoped` in `Program.cs`. Unit test coverage (`xUnit` + `Moq`) is still expanding incrementally.
 
 ![Architecture](screenshots/Architecture.png)
 
@@ -177,67 +177,67 @@ The database model contains **39 entity classes** representing the game marketpl
 
 **🎮 Games Domain**
 
-| Table | Description |
-|---|---|
-| Games | Core game records: name, description, price, discount, size, version, rating, status |
-| Games_Types | Game types (e.g. Action, RPG, Strategy) |
-| GameGenres | Junction table linking games to genres |
-| GamesStatus | Status lookup: Active, Inactive, Coming Soon |
-| GamesFeatures | Junction: games linked to their features |
-| Features | Reusable feature tags (e.g. Multiplayer, Cloud Save) |
-| GameLanguages | Languages supported per game |
-| Languages | Language name and code lookup |
-| GameDevices | Devices a game is available on |
-| Devices | Device name and icon |
-| GamesVidsAndPictures | Media assets (videos and images) per game |
-| SystemRequirements | Min/Recommended system specs per game |
-| RequirementTypes | Lookup for requirement category names |
+| Table                | Description                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| Games                | Core game records: name, description, price, discount, size, version, rating, status |
+| Games_Types          | Game types (e.g. Action, RPG, Strategy)                                              |
+| GameGenres           | Junction table linking games to genres                                               |
+| GamesStatus          | Status lookup: Active, Inactive, Coming Soon                                         |
+| GamesFeatures        | Junction: games linked to their features                                             |
+| Features             | Reusable feature tags (e.g. Multiplayer, Cloud Save)                                 |
+| GameLanguages        | Languages supported per game                                                         |
+| Languages            | Language name and code lookup                                                        |
+| GameDevices          | Devices a game is available on                                                       |
+| Devices              | Device name and icon                                                                 |
+| GamesVidsAndPictures | Media assets (videos and images) per game                                            |
+| SystemRequirements   | Min/Recommended system specs per game                                                |
+| RequirementTypes     | Lookup for requirement category names                                                |
 
 **👤 Users & People Domain**
 
-| Table | Description |
-|---|---|
-| Users | Platform accounts: username, password, picture, bio, status |
-| Person | Personal details: name, DOB, country, email, phone, gender, grade |
-| Grades | User grade/level system |
-| GradePermissions | Permissions tied to each grade level |
-| Permissions | Permission name definitions |
-| Employees | Staff accounts with salary and status |
-| Employees_Pictures | Profile picture paths for employees |
-| PeopleStatus | Active/Inactive/Banned status lookup |
-| Users_Pictures | Profile picture paths for users |
+| Table              | Description                                                       |
+| ------------------ | ----------------------------------------------------------------- |
+| Users              | Platform accounts: username, password, picture, bio, status       |
+| Person             | Personal details: name, DOB, country, email, phone, gender, grade |
+| Grades             | User grade/level system                                           |
+| GradePermissions   | Permissions tied to each grade level                              |
+| Permissions        | Permission name definitions                                       |
+| Employees          | Staff accounts with salary and status                             |
+| Employees_Pictures | Profile picture paths for employees                               |
+| PeopleStatus       | Active/Inactive/Banned status lookup                              |
+| Users_Pictures     | Profile picture paths for users                                   |
 
 **🛒 Commerce Domain**
 
-| Table | Description |
-|---|---|
-| PurchasedGames | Records of every game purchase with price, date, payment method |
+| Table          | Description                                                            |
+| -------------- | ---------------------------------------------------------------------- |
+| PurchasedGames | Records of every game purchase with price, date, payment method        |
 | PaymentMethods | Stored cards per user: card number, holder, expiry, type, default flag |
-| CardTypes | Card type lookup (Visa, Mastercard, etc.) |
-| InstalledGames | Tracks which games a user has installed, download progress, version |
-| WishList | Per-user wishlist entries with date added |
+| CardTypes      | Card type lookup (Visa, Mastercard, etc.)                              |
+| InstalledGames | Tracks which games a user has installed, download progress, version    |
+| WishList       | Per-user wishlist entries with date added                              |
 
 **🌐 Social Domain**
 
-| Table | Description |
-|---|---|
-| FriendRequests | Sent/received friend requests with status and timestamps |
-| FriendRequestStatus | Status lookup: Pending, Accepted, Rejected, Blocked |
-| Messages | Direct messages between users with read/delete flags |
-| Reviews | Per-game user reviews with rating and comment |
-| Comments | User comments on game pages |
+| Table               | Description                                              |
+| ------------------- | -------------------------------------------------------- |
+| FriendRequests      | Sent/received friend requests with status and timestamps |
+| FriendRequestStatus | Status lookup: Pending, Accepted, Rejected, Blocked      |
+| Messages            | Direct messages between users with read/delete flags     |
+| Reviews             | Per-game user reviews with rating and comment            |
+| Comments            | User comments on game pages                              |
 
 **🔔 Notifications & Content Domain**
 
-| Table | Description |
-|---|---|
-| UserNotifications | Per-user notifications with type, title, body, read status |
-| GlobalNotifications | Platform-wide notifications created by employees |
-| NotificationTypes | Notification category lookup |
-| Event | Time-limited game events with banner image and active flag |
-| EventGame | Junction: games linked to events with discount percentage |
-| Companies | Publisher/developer companies with country and logo |
-| Countries | Country name, phone code, and country code |
+| Table               | Description                                                |
+| ------------------- | ---------------------------------------------------------- |
+| UserNotifications   | Per-user notifications with type, title, body, read status |
+| GlobalNotifications | Platform-wide notifications created by employees           |
+| NotificationTypes   | Notification category lookup                               |
+| Event               | Time-limited game events with banner image and active flag |
+| EventGame           | Junction: games linked to events with discount percentage  |
+| Companies           | Publisher/developer companies with country and logo        |
+| Countries           | Country name, phone code, and country code                 |
 
 ---
 
@@ -318,18 +318,18 @@ Entry point for all users — register and log in to receive a JWT token.
 
 ![Auth & Categories & Comments APIs](screenshots/apis1.png)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/Auth/login` | Authenticate user and return JWT token |
-| POST | `/api/Auth/Register` | Register a new user account |
+| Method | Endpoint             | Description                            |
+| ------ | -------------------- | -------------------------------------- |
+| POST   | `/api/Auth/login`    | Authenticate user and return JWT token |
+| POST   | `/api/Auth/Register` | Register a new user account            |
 
 ---
 
 ### 🗂️ Categories
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Categories` | Get all game categories |
+| Method | Endpoint          | Description             |
+| ------ | ----------------- | ----------------------- |
+| GET    | `/api/Categories` | Get all game categories |
 
 ---
 
@@ -337,12 +337,12 @@ Entry point for all users — register and log in to receive a JWT token.
 
 Full CRUD for user comments on game pages.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/Comments` | Add a comment to a game |
-| GET | `/api/Comments` | Get all comments |
-| DELETE | `/api/Comments` | Delete a comment |
-| PUT | `/api/Comments` | Update an existing comment |
+| Method | Endpoint        | Description                |
+| ------ | --------------- | -------------------------- |
+| POST   | `/api/Comments` | Add a comment to a game    |
+| GET    | `/api/Comments` | Get all comments           |
+| DELETE | `/api/Comments` | Delete a comment           |
+| PUT    | `/api/Comments` | Update an existing comment |
 
 ---
 
@@ -350,11 +350,11 @@ Full CRUD for user comments on game pages.
 
 Publisher and developer company browsing with search and detail views.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Companies` | Get all companies |
-| GET | `/api/Companies/search` | Search companies by name |
-| GET | `/api/Companies/details/{id}` | Get detailed info for a specific company |
+| Method | Endpoint                      | Description                              |
+| ------ | ----------------------------- | ---------------------------------------- |
+| GET    | `/api/Companies`              | Get all companies                        |
+| GET    | `/api/Companies/search`       | Search companies by name                 |
+| GET    | `/api/Companies/details/{id}` | Get detailed info for a specific company |
 
 ---
 
@@ -362,17 +362,17 @@ Publisher and developer company browsing with search and detail views.
 
 ![Events, Feature & Filtration APIs](screenshots/apis2.png)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Events` | Get all active platform events |
+| Method | Endpoint      | Description                    |
+| ------ | ------------- | ------------------------------ |
+| GET    | `/api/Events` | Get all active platform events |
 
 ---
 
 ### ⭐ Feature
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Feature` | Get all available game features |
+| Method | Endpoint       | Description                     |
+| ------ | -------------- | ------------------------------- |
+| GET    | `/api/Feature` | Get all available game features |
 
 ---
 
@@ -380,12 +380,12 @@ Publisher and developer company browsing with search and detail views.
 
 Smart filtering endpoints that scope results to the authenticated user or a specific category/publisher.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/filtration/category/{Id}` | Filter games by category ID |
-| GET | `/api/filtration/publisher/{Id}` | Filter games by publisher/company ID |
-| GET | `/api/filtration/user/section` | Get games scoped to user's library section |
-| GET | `/api/filtration/user/wishlist` | Filter games in the user's wishlist |
+| Method | Endpoint                         | Description                                |
+| ------ | -------------------------------- | ------------------------------------------ |
+| GET    | `/api/filtration/category/{Id}`  | Filter games by category ID                |
+| GET    | `/api/filtration/publisher/{Id}` | Filter games by publisher/company ID       |
+| GET    | `/api/filtration/user/section`   | Get games scoped to user's library section |
+| GET    | `/api/filtration/user/wishlist`  | Filter games in the user's wishlist        |
 
 ---
 
@@ -395,16 +395,16 @@ Smart filtering endpoints that scope results to the authenticated user or a spec
 
 Friend management endpoints — requests, blocking, searching, and removal.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Friends/requests` | Get all pending friend requests |
-| PUT | `/api/Friends` | Accept or respond to a friend request |
-| GET | `/api/Friends` | Get the authenticated user's friend list |
-| DELETE | `/api/Friends` | Remove a friend |
-| POST | `/api/Friends` | Send a friend request |
-| GET | `/api/Friends/blocked` | Get all blocked users |
-| GET | `/api/Friends/search` | Search users by name or username |
-| GET | `/api/Friends/{Id}` | Get details of a specific friend |
+| Method | Endpoint                | Description                              |
+| ------ | ----------------------- | ---------------------------------------- |
+| GET    | `/api/Friends/requests` | Get all pending friend requests          |
+| PUT    | `/api/Friends`          | Accept or respond to a friend request    |
+| GET    | `/api/Friends`          | Get the authenticated user's friend list |
+| DELETE | `/api/Friends`          | Remove a friend                          |
+| POST   | `/api/Friends`          | Send a friend request                    |
+| GET    | `/api/Friends/blocked`  | Get all blocked users                    |
+| GET    | `/api/Friends/search`   | Search users by name or username         |
+| GET    | `/api/Friends/{Id}`     | Get details of a specific friend         |
 
 ---
 
@@ -414,27 +414,27 @@ Friend management endpoints — requests, blocking, searching, and removal.
 
 The largest and most feature-rich controller — covering every way a user can browse and discover games in the store.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Games/NewGames` | Get recently added games |
-| GET | `/api/Games/FiltrationNewGames` | Filtered new games |
-| GET | `/api/Games/trending` | Get trending games |
-| GET | `/api/Games/topSellers` | Get top-selling games |
-| GET | `/api/Games/topSellersFiltration` | Filtered top sellers |
-| GET | `/api/Games/public/store` | Public store listing (no auth required) |
-| GET | `/api/Games/user/store` | Store listing personalized for logged-in user |
-| GET | `/api/Games/public/storeFiltration` | Filter the public store |
-| GET | `/api/Games/user/storeFiltration` | Filter the user-personalized store |
-| GET | `/api/Games/public/store/search` | Search games in the public store |
-| GET | `/api/Games/CommingSoon` | Get upcoming / coming soon games |
-| GET | `/api/Games/FiltrationCommingSoon` | Filtered coming soon games |
-| GET | `/api/Games/free` | Get free-to-play games |
-| GET | `/api/Games/specialOffers` | Get games with active discounts |
-| GET | `/api/Games/category/{id}` | Get games by category |
-| GET | `/api/Games/publisher/{id}` | Get games by publisher |
-| GET | `/api/Games/hover/{id}` | Get quick hover preview data for a game |
-| GET | `/api/Games/details/{id}` | Get full game detail page data |
-| GET | `/api/Games/user/section` | Get user's library organized by section |
+| Method | Endpoint                            | Description                                   |
+| ------ | ----------------------------------- | --------------------------------------------- |
+| GET    | `/api/Games/NewGames`               | Get recently added games                      |
+| GET    | `/api/Games/FiltrationNewGames`     | Filtered new games                            |
+| GET    | `/api/Games/trending`               | Get trending games                            |
+| GET    | `/api/Games/topSellers`             | Get top-selling games                         |
+| GET    | `/api/Games/topSellersFiltration`   | Filtered top sellers                          |
+| GET    | `/api/Games/public/store`           | Public store listing (no auth required)       |
+| GET    | `/api/Games/user/store`             | Store listing personalized for logged-in user |
+| GET    | `/api/Games/public/storeFiltration` | Filter the public store                       |
+| GET    | `/api/Games/user/storeFiltration`   | Filter the user-personalized store            |
+| GET    | `/api/Games/public/store/search`    | Search games in the public store              |
+| GET    | `/api/Games/CommingSoon`            | Get upcoming / coming soon games              |
+| GET    | `/api/Games/FiltrationCommingSoon`  | Filtered coming soon games                    |
+| GET    | `/api/Games/free`                   | Get free-to-play games                        |
+| GET    | `/api/Games/specialOffers`          | Get games with active discounts               |
+| GET    | `/api/Games/category/{id}`          | Get games by category                         |
+| GET    | `/api/Games/publisher/{id}`         | Get games by publisher                        |
+| GET    | `/api/Games/hover/{id}`             | Get quick hover preview data for a game       |
+| GET    | `/api/Games/details/{id}`           | Get full game detail page data                |
+| GET    | `/api/Games/user/section`           | Get user's library organized by section       |
 
 ---
 
@@ -444,11 +444,11 @@ The largest and most feature-rich controller — covering every way a user can b
 
 Track and manage game installations per user.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/Instalation` | Register a new game installation |
-| PUT | `/api/Instalation` | Update installation status (pause, resume, progress) |
-| DELETE | `/api/Instalation` | Remove a game installation record |
+| Method | Endpoint           | Description                                          |
+| ------ | ------------------ | ---------------------------------------------------- |
+| POST   | `/api/Instalation` | Register a new game installation                     |
+| PUT    | `/api/Instalation` | Update installation status (pause, resume, progress) |
+| DELETE | `/api/Instalation` | Remove a game installation record                    |
 
 ---
 
@@ -456,31 +456,31 @@ Track and manage game installations per user.
 
 Direct messaging between users with read status updates and soft-delete support.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Messages` | Get all messages for the authenticated user |
-| POST | `/api/Messages` | Send a new message |
-| GET | `/api/Messages/user/{userId}` | Get conversation with a specific user |
-| PUT | `/api/Messages/read/{userId}` | Mark all messages from a user as read |
-| PUT | `/api/Messages/remove` | Soft-delete a message (remove for sender) |
+| Method | Endpoint                      | Description                                 |
+| ------ | ----------------------------- | ------------------------------------------- |
+| GET    | `/api/Messages`               | Get all messages for the authenticated user |
+| POST   | `/api/Messages`               | Send a new message                          |
+| GET    | `/api/Messages/user/{userId}` | Get conversation with a specific user       |
+| PUT    | `/api/Messages/read/{userId}` | Mark all messages from a user as read       |
+| PUT    | `/api/Messages/remove`        | Soft-delete a message (remove for sender)   |
 
 ---
 
 ### 📰 News
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/News/public` | Get public news feed (no auth required) |
-| GET | `/api/News/user` | Get personalized news for logged-in user |
+| Method | Endpoint           | Description                              |
+| ------ | ------------------ | ---------------------------------------- |
+| GET    | `/api/News/public` | Get public news feed (no auth required)  |
+| GET    | `/api/News/user`   | Get personalized news for logged-in user |
 
 ---
 
 ### 🔔 Notifications
 
-| Method | Endpoint | Description |
-|---|---|---|
-| PUT | `/api/Notifications/read` | Mark notifications as read |
-| GET | `/api/Notifications` | Get all notifications for the authenticated user |
+| Method | Endpoint                  | Description                                      |
+| ------ | ------------------------- | ------------------------------------------------ |
+| PUT    | `/api/Notifications/read` | Mark notifications as read                       |
+| GET    | `/api/Notifications`      | Get all notifications for the authenticated user |
 
 ---
 
@@ -488,10 +488,10 @@ Direct messaging between users with read status updates and soft-delete support.
 
 ![PaymentMethods, PurchasedGames & Reviews APIs](screenshots/apis6.png)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/PaymentMethods` | Get all stored payment methods for the user |
-| PUT | `/api/PaymentMethods/default-card` | Set a card as the default payment method |
+| Method | Endpoint                           | Description                                 |
+| ------ | ---------------------------------- | ------------------------------------------- |
+| GET    | `/api/PaymentMethods`              | Get all stored payment methods for the user |
+| PUT    | `/api/PaymentMethods/default-card` | Set a card as the default payment method    |
 
 ---
 
@@ -499,26 +499,26 @@ Direct messaging between users with read status updates and soft-delete support.
 
 Purchasing endpoints — buy, gift, view history, and manage favorites.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/PurshasedGames` | Get all purchased games for the user |
-| GET | `/api/PurshasedGames/{id}` | Get details of a specific purchased game |
-| GET | `/api/PurshasedGames/history` | Get full purchase history |
-| PUT | `/api/PurshasedGames/favorite/add` | Mark a purchased game as favorite |
-| PUT | `/api/PurshasedGames/favorite/remove` | Remove a game from favorites |
-| POST | `/api/PurshasedGames/purchase` | Purchase a game |
-| POST | `/api/PurshasedGames/gift` | Gift a purchased game to another user |
+| Method | Endpoint                              | Description                              |
+| ------ | ------------------------------------- | ---------------------------------------- |
+| GET    | `/api/PurshasedGames`                 | Get all purchased games for the user     |
+| GET    | `/api/PurshasedGames/{id}`            | Get details of a specific purchased game |
+| GET    | `/api/PurshasedGames/history`         | Get full purchase history                |
+| PUT    | `/api/PurshasedGames/favorite/add`    | Mark a purchased game as favorite        |
+| PUT    | `/api/PurshasedGames/favorite/remove` | Remove a game from favorites             |
+| POST   | `/api/PurshasedGames/purchase`        | Purchase a game                          |
+| POST   | `/api/PurshasedGames/gift`            | Gift a purchased game to another user    |
 
 ---
 
 ### ⭐ Reviews
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/Reviews` | Submit a review for a game |
-| GET | `/api/Reviews` | Get reviews |
-| DELETE | `/api/Reviews` | Delete a review |
-| PUT | `/api/Reviews` | Update an existing review |
+| Method | Endpoint       | Description                |
+| ------ | -------------- | -------------------------- |
+| POST   | `/api/Reviews` | Submit a review for a game |
+| GET    | `/api/Reviews` | Get reviews                |
+| DELETE | `/api/Reviews` | Delete a review            |
+| PUT    | `/api/Reviews` | Update an existing review  |
 
 ---
 
@@ -528,15 +528,15 @@ Purchasing endpoints — buy, gift, view history, and manage favorites.
 
 Account management — profile, credentials, password, and navbar state.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Users/profile` | Get the authenticated user's profile |
-| GET | `/api/Users/dashboard` | Get user dashboard data |
-| GET | `/api/Users/settings/profile` | Get editable profile settings |
-| POST | `/api/Users/deactivate` | Deactivate the user account |
-| PUT | `/api/Users/password` | Change the user's password |
-| PUT | `/api/Users/credentials` | Update username or email |
-| GET | `/api/Users/navbar-state` | Get notification/friend request counts for the navbar |
+| Method | Endpoint                      | Description                                           |
+| ------ | ----------------------------- | ----------------------------------------------------- |
+| GET    | `/api/Users/profile`          | Get the authenticated user's profile                  |
+| GET    | `/api/Users/dashboard`        | Get user dashboard data                               |
+| GET    | `/api/Users/settings/profile` | Get editable profile settings                         |
+| POST   | `/api/Users/deactivate`       | Deactivate the user account                           |
+| PUT    | `/api/Users/password`         | Change the user's password                            |
+| PUT    | `/api/Users/credentials`      | Update username or email                              |
+| GET    | `/api/Users/navbar-state`     | Get notification/friend request counts for the navbar |
 
 ---
 
@@ -544,21 +544,21 @@ Account management — profile, credentials, password, and navbar state.
 
 Uniqueness validation endpoints to check email and username availability before form submission.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/Validation/Email` | Check if an email address is already taken |
-| POST | `/api/Validation/UserName` | Check if a username is already taken |
+| Method | Endpoint                   | Description                                |
+| ------ | -------------------------- | ------------------------------------------ |
+| POST   | `/api/Validation/Email`    | Check if an email address is already taken |
+| POST   | `/api/Validation/UserName` | Check if a username is already taken       |
 
 ---
 
 ### 💝 Wishlist
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/Wishlist/Add` | Add a game to the wishlist |
-| DELETE | `/api/Wishlist/Remove` | Remove a game from the wishlist |
-| GET | `/api/Wishlist` | Get the authenticated user's wishlist |
-| GET | `/api/Wishlist/search` | Search within the wishlist |
+| Method | Endpoint               | Description                           |
+| ------ | ---------------------- | ------------------------------------- |
+| POST   | `/api/Wishlist/Add`    | Add a game to the wishlist            |
+| DELETE | `/api/Wishlist/Remove` | Remove a game from the wishlist       |
+| GET    | `/api/Wishlist`        | Get the authenticated user's wishlist |
+| GET    | `/api/Wishlist/search` | Search within the wishlist            |
 
 ---
 
@@ -593,21 +593,21 @@ if (app.Environment.IsDevelopment())
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Language & Runtime | C# (.NET 8) |
-| Framework | ASP.NET Core Web API |
-| ORM | Entity Framework Core 8 |
-| Database | Microsoft SQL Server |
-| Authentication | JWT Bearer Tokens |
-| Password Hashing | BCrypt.Net-Next |
-| Validation | FluentValidation & Data Annotations |
-| Email | MailKit |
-| Object Storage | AWSSDK.S3 (Filebase-compatible configuration) |
-| API Documentation | Swagger / OpenAPI (Swashbuckle) |
-| Testing | xUnit & Moq |
-| Architecture | 3-Tier (Controllers / Business Layer / Data Access Layer) |
-| IDE | Visual Studio |
+| Layer              | Technology                                                |
+| ------------------ | --------------------------------------------------------- |
+| Language & Runtime | C# (.NET 8)                                               |
+| Framework          | ASP.NET Core Web API                                      |
+| ORM                | Entity Framework Core 8                                   |
+| Database           | Microsoft SQL Server                                      |
+| Authentication     | JWT Bearer Tokens                                         |
+| Password Hashing   | BCrypt.Net-Next                                           |
+| Validation         | FluentValidation & Data Annotations                       |
+| Email              | MailKit                                                   |
+| Object Storage     | AWSSDK.S3 (Filebase-compatible configuration)             |
+| API Documentation  | Swagger / OpenAPI (Swashbuckle)                           |
+| Testing            | xUnit & Moq                                               |
+| Architecture       | 3-Tier (Controllers / Business Layer / Data Access Layer) |
+| IDE                | Visual Studio                                             |
 
 ---
 
@@ -623,12 +623,14 @@ if (app.Environment.IsDevelopment())
 ### Setup
 
 1. **Clone the repository:**
+
    ```bash
    git clone https://github.com/ahmedmustaphamarnissi/GameZone-Backend.git
    cd GameZone-Backend
    ```
 
 2. **Set the JWT secret key as an environment variable:**
+
    ```bash
    # Windows (PowerShell)
    $env:JWT_SECRET_KEY = "your-strong-secret-key-here"
@@ -662,7 +664,8 @@ if (app.Environment.IsDevelopment())
 - Organizing a 3-tier solution into feature-based folders across multiple projects
 - Writing a custom `ExceptionMiddleware` for centralized error handling
 - Separating Business Layer and Data Access Layer responsibilities using interfaces
-- Using constructor dependency injection and mocking (`Moq`) to unit test business logic without SQL Server (demonstrated in `Categories`)
+- Applying interface-based constructor dependency injection across an entire ASP.NET Core 3-tier backend
+- Using mocking (`Moq`) with `xUnit` to unit test business logic without SQL Server
 - Building interconnected API features (friends, messaging, notifications, purchasing/gifting, reviews, and wishlist)
 
 ---
