@@ -11,7 +11,7 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class CommentsData : BaseData
+public class CommentsData : BaseData, ICommentsData
 {
     public CommentsData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {

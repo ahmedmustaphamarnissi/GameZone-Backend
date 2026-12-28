@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Data_Access_Layer;
+using Business_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,13 +12,13 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class FriendsController : ControllerBase
     {
-        private readonly IConfiguration _config;
-        private readonly IFileStorageService _fileStorage;
+        private readonly IUserService _userService;
+        private readonly IFriendRequestsService _friendRequestsService;
 
-        public FriendsController(IConfiguration config, IFileStorageService fileStorage)
+        public FriendsController(IUserService userService, IFriendRequestsService friendRequestsService)
         {
-            _config = config;
-            _fileStorage = fileStorage;
+            _userService = userService;
+            _friendRequestsService = friendRequestsService;
         }
 
         [HttpGet("requests")]
@@ -32,11 +32,11 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> GetFriendRequests(int pageSize, int pageNumber)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetFriendRequestsAsync(currentUserId ?? -1, pageSize, pageNumber);
+            var Data = await _friendRequestsService.GetFriendRequestsAsync(currentUserId ?? -1, pageSize, pageNumber);
             if (Data == null)
                 return BadRequest("Friend requests are not found");
             return Ok(Data);
@@ -53,11 +53,11 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> PerformActionOnFriendRequest([FromBody] PerformActionOnFriendRequestDTO dto)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).PerformActionOnFriendRequest(currentUserId ?? -1, dto);
+            var Data = await _friendRequestsService.PerformActionOnFriendRequest(currentUserId ?? -1, dto);
             if (Data == null)
                 return BadRequest("can not perform action on friend request");
             return Ok(Data);
@@ -75,11 +75,11 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> GetFriends([FromQuery] GetFriendsRequest request)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetFriendAsync(currentUserId ?? -1, request);
+            var Data = await _friendRequestsService.GetFriendAsync(currentUserId ?? -1, request);
             if (Data == null)
                 return BadRequest("not found friends");
             return Ok(Data);
@@ -96,14 +96,14 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> DeleteFriendById(int friendRequestId)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var checkForFriend = await new Business_Layer.clsFriendRequests(_config, _fileStorage).CheckIfExistFriend(friendRequestId);
+            var checkForFriend = await _friendRequestsService.CheckIfExistFriend(friendRequestId);
             if (!checkForFriend)
                 return NotFound("not found a freindship with this id");
-            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).DeleteFriendAsync(friendRequestId);
+            var Data = await _friendRequestsService.DeleteFriendAsync(friendRequestId);
             if (!Data)
                 return BadRequest("friend is not removed");
             return Ok(Data);
@@ -121,11 +121,11 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> GetBlockedFriends([FromQuery] GetFriendsRequest request)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetBlockedFriendsAsync(currentUserId ?? -1, request);
+            var Data = await _friendRequestsService.GetBlockedFriendsAsync(currentUserId ?? -1, request);
             if (Data == null)
                 return BadRequest("not found blocked friends");
             return Ok(Data);
@@ -147,11 +147,11 @@ namespace GameZoneBack.Controllers
                 throw new NotImplementedException("admin layout is not implemented yet");
 
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetUsersAsync(currentUserId ?? -1, request);
+            var Data = await _friendRequestsService.GetUsersAsync(currentUserId ?? -1, request);
             if (Data == null)
                 return BadRequest("not found blocked friends");
             return Ok(Data);
@@ -168,15 +168,15 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> SendFriendRequest(int userId)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(userId);
+            var checkForUser = await _userService.CheckIfUserExist(userId);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var checkForFriend = await new Business_Layer.clsFriendRequests(_config, _fileStorage).
+            var checkForFriend = await _friendRequestsService.
                 CheckIfExistFriendship(currentUserId ?? -1, userId);
             if (!checkForFriend)
             {
-                var res = await new Business_Layer.clsFriendRequests(_config, _fileStorage).
+                var res = await _friendRequestsService.
                 CreateNewFrienshipAsync(currentUserId ?? -1, userId);
                 if (!res)
                 {
@@ -186,7 +186,7 @@ namespace GameZoneBack.Controllers
             }
             else
             {
-                var res = await new Business_Layer.clsFriendRequests(_config, _fileStorage).
+                var res = await _friendRequestsService.
                     UpdateStateFromRejectedToPending(currentUserId ?? -1, userId);
                 if (!res)
                 {
@@ -209,11 +209,11 @@ namespace GameZoneBack.Controllers
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (Id == currentUserId)
                 return BadRequest("this api can't be called for the user it self");
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(Id);
+            var checkForUser = await _userService.CheckIfUserExist(Id);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsFriendRequests(_config, _fileStorage).GetUserFriendsAsync(Id, request, currentUserId);
+            var Data = await _friendRequestsService.GetUserFriendsAsync(Id, request, currentUserId);
             if (Data == null)
                 return BadRequest("not found user friends");
             return Ok(Data);

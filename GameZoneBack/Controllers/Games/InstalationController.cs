@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
+using Business_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -11,11 +12,18 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class InstalationController : ControllerBase
     {
-        private readonly IConfiguration _config;
+        private readonly IUserService _userService;
+        private readonly IInstalationGamesService _installationService;
+        private readonly IPurshasedGamesService _purchasedGamesService;
 
-        public InstalationController(IConfiguration config)
+        public InstalationController(
+            IUserService userService,
+            IInstalationGamesService installationService,
+            IPurshasedGamesService purchasedGamesService)
         {
-            _config = config;
+            _userService = userService;
+            _installationService = installationService;
+            _purchasedGamesService = purchasedGamesService;
         }
 
         [HttpPost]
@@ -31,21 +39,17 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int currentUserId))
                 return Unauthorized();
 
-            var userService = new Business_Layer.clsUser(_config);
-            var installationService = new Business_Layer.clsInstalationGames(_config);
-            var purchasedGamesService = new Business_Layer.clsPurshasedGames(_config);
-
-            var checkForUser = await userService.CheckIfUserExist(currentUserId);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId);
             if (!checkForUser)
                 return NotFound("User not found.");
 
             var checkIfGameIsPurchased =
-                await purchasedGamesService.IsGamePurshased(postInstalationGameDTO.gameId, currentUserId);
+                await _purchasedGamesService.IsGamePurshased(postInstalationGameDTO.gameId, currentUserId);
 
             if (!checkIfGameIsPurchased)
                 return BadRequest("Game not purchased.");
 
-            var data = await installationService.CreateNewInstalationColumn(postInstalationGameDTO, currentUserId);
+            var data = await _installationService.CreateNewInstalationColumn(postInstalationGameDTO, currentUserId);
 
             if (data == null)
                 return BadRequest("Error creating installation.");
@@ -66,20 +70,17 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int currentUserId))
                 return Unauthorized();
 
-            var userService = new Business_Layer.clsUser(_config);
-            var installationService = new Business_Layer.clsInstalationGames(_config);
-
-            var checkForUser = await userService.CheckIfUserExist(currentUserId);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId);
             if (!checkForUser)
                 return NotFound("User not found.");
 
             var checkIfInstallationExists =
-                await installationService.CheckIfInstallationGameExist(request.InstallationId, currentUserId);
+                await _installationService.CheckIfInstallationGameExist(request.InstallationId, currentUserId);
 
             if (!checkIfInstallationExists)
                 return NotFound("Installation not found.");
 
-            var updated = await installationService.UpdateInstalationGame(request);
+            var updated = await _installationService.UpdateInstalationGame(request);
 
             if (!updated)
                 return BadRequest("Error updating installation.");
@@ -100,20 +101,17 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int currentUserId))
                 return Unauthorized();
 
-            var userService = new Business_Layer.clsUser(_config);
-            var installationService = new Business_Layer.clsInstalationGames(_config);
-
-            var checkForUser = await userService.CheckIfUserExist(currentUserId);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId);
             if (!checkForUser)
                 return NotFound("User not found.");
 
             var checkIfInstallationExists =
-                await installationService.CheckIfInstallationGameExist(InstallationGameId, currentUserId);
+                await _installationService.CheckIfInstallationGameExist(InstallationGameId, currentUserId);
 
             if (!checkIfInstallationExists)
                 return NotFound("Installation not found.");
 
-            var deleted = await installationService.DeleteInstallationGame(InstallationGameId);
+            var deleted = await _installationService.DeleteInstallationGame(InstallationGameId);
 
             if (!deleted)
                 return BadRequest("Error deleting installation.");

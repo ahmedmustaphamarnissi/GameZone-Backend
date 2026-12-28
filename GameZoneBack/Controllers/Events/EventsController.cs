@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
+using Business_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -10,11 +11,13 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class EventsController : ControllerBase
     {
-        private readonly IConfiguration _config;
+        private readonly IUserService _userService;
+        private readonly IEventsService _eventsService;
 
-        public EventsController(IConfiguration config)
+        public EventsController(IUserService userService, IEventsService eventsService)
         {
-            _config = config;
+            _userService = userService;
+            _eventsService = eventsService;
         }
 
         [HttpGet]
@@ -28,11 +31,11 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> GetCurrentEvents()
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsEvents(_config).GetEventDetails();
+            var Data = await _eventsService.GetEventDetails();
             if (Data == null)
                 return BadRequest("not found any event");
             return Ok(Data);

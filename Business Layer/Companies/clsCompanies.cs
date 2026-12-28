@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,10 +16,6 @@ public class clsCompanies : ICompaniesService
     public clsCompanies(ICompaniesData companiesData)
     {
         _companiesData = companiesData;
-    }
-    public clsCompanies(IConfiguration config) : this(new CompaniesData(config))
-    {
-
     }
     public async Task<List<CompaniesDTO>?> getCompaniesAsync(int pageNumber, int pageSize, PublishersOrderBy order)
     {

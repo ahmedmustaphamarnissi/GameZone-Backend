@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Business_Layer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,12 +10,11 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class FeatureController : ControllerBase
     {
+        private readonly IFeatureService _featureService;
 
-        private readonly IConfiguration _config;
-
-        public FeatureController(IConfiguration config)
+        public FeatureController(IFeatureService featureService)
         {
-            _config = config;
+            _featureService = featureService;
         }
 
         [HttpGet]
@@ -24,7 +24,7 @@ namespace GameZoneBack.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetFeaturesAsync()
         {
-            var data = await new Business_Layer.clsFeature(_config).GetAllFeaturesAsync();
+            var data = await _featureService.GetAllFeaturesAsync();
             if (data.Count == 0)
                 return BadRequest("features Not found");
             return Ok(data);

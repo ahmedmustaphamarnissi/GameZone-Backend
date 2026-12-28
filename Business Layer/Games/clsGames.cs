@@ -32,16 +32,6 @@ public class clsGames : IGamesService
         _languageData = languageData;
     }
 
-    public clsGames(IConfiguration config) : this(
-        new GamesData(config),
-        new CategoriesData(config),
-        new CompaniesData(config),
-        new DevicesData(config),
-        new FeatureData(config),
-        new languageData(config))
-    {
-    }
-
     public async Task<List<GameDTO>?> GetGamesNewReleasesAsync(int pageNumber, int pageSize)
     {
         List<GameDTO>? games = await _gamesData.getNewReleasesAsync(pageNumber, pageSize);

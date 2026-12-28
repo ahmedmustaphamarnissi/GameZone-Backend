@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Data_Access_Layer;
+using Business_Layer;
 using GameZoneBack.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -13,13 +13,13 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class UsersController : ControllerBase
     {
-        private readonly IConfiguration _config;
-        private readonly IFileStorageService _fileStorage;
+        private readonly IUserService _userService;
+        private readonly INotificationsService _notificationsService;
 
-        public UsersController(IConfiguration config, IFileStorageService fileStorage)
+        public UsersController(IUserService userService, INotificationsService notificationsService)
         {
-            _config = config;
-            _fileStorage = fileStorage;
+            _userService = userService;
+            _notificationsService = notificationsService;
         }
 
         [HttpGet("profile")]
@@ -32,18 +32,18 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> GetUserProfile(int Id)
         {
 
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserProfileExistAsync(Id);
+            var checkForUser = await _userService.CheckIfUserProfileExistAsync(Id);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
             int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (userId == null)
                 return StatusCode(StatusCodes.Status403Forbidden, "access denied");
-            var checkForBlock = await new Business_Layer.clsUser(_config).CheckIfTheUserBlocked(Id, userId ?? -1);
+            var checkForBlock = await _userService.CheckIfTheUserBlocked(Id, userId ?? -1);
             if (checkForBlock == true)
                 return NotFound("you and the user are blocked you can check your block list !");
             if (userId == Id)
             {
-                var res = await new Business_Layer.clsUser(_config, _fileStorage).GetUserProfileAsync(Id, true, userId);
+                var res = await _userService.GetUserProfileAsync(Id, true, userId);
                 if (res == null)
                     return StatusCode(StatusCodes.Status500InternalServerError,
                         "error founding user profile");
@@ -51,7 +51,7 @@ namespace GameZoneBack.Controllers
             }
             else
             {
-                var res = await new Business_Layer.clsUser(_config, _fileStorage).GetUserProfileAsync(Id, false, userId);
+                var res = await _userService.GetUserProfileAsync(Id, false, userId);
                 if (res == null)
                     return StatusCode(StatusCodes.Status500InternalServerError,
                         "error founding your profile");
@@ -77,7 +77,7 @@ namespace GameZoneBack.Controllers
             int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (userId == null)
                 return StatusCode(StatusCodes.Status403Forbidden, "access denied");
-            var result = await new Business_Layer.clsUser(_config, _fileStorage).GetUserDashboardAsync(userId ?? -1);
+            var result = await _userService.GetUserDashboardAsync(userId ?? -1);
             if (result == null)
                 return NotFound("not found user dashboard");
             return Ok(result);
@@ -99,7 +99,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var result = await new Business_Layer.clsUser(_config, _fileStorage).GetUserProfileSettingsAsync(currentUserId);
+            var result = await _userService.GetUserProfileSettingsAsync(currentUserId);
             if (result == null)
                 return NotFound("not found user profile settings");
             return Ok(result);
@@ -127,9 +127,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var userBusiness = new Business_Layer.clsUser(_config);
-
-            var user = await userBusiness.GetUserByUserIdAsync(currentUserId);
+            var user = await _userService.GetUserByUserIdAsync(currentUserId);
 
             if (user == null)
                 return NotFound("User not found.");
@@ -137,7 +135,7 @@ namespace GameZoneBack.Controllers
             if (!BCrypt.Net.BCrypt.Verify(request.Password, user.Password))
                 return Unauthorized("Invalid password.");
 
-            bool? result = await userBusiness.InactiveUserAccount(currentUserId);
+            bool? result = await _userService.InactiveUserAccount(currentUserId);
 
             if (result == null)
                 return NotFound("User not found.");
@@ -169,9 +167,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var userBusiness = new Business_Layer.clsUser(_config);
-
-            var user = await userBusiness.GetUserByUserIdAsync(currentUserId);
+            var user = await _userService.GetUserByUserIdAsync(currentUserId);
 
             if (user == null)
                 return NotFound("User not found.");
@@ -183,7 +179,7 @@ namespace GameZoneBack.Controllers
                 return BadRequest("you pick the same password twice");
 
 
-            bool? result = await userBusiness.ChangeUserPassword(currentUserId, request.newPassword);
+            bool? result = await _userService.ChangeUserPassword(currentUserId, request.newPassword);
 
             if (result == null)
                 return NotFound("User not found.");
@@ -214,10 +210,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var userBusiness = new Business_Layer.clsUser(_config);
-
-
-            bool? result = await userBusiness.ChangeUserCredentialsAsync(
+            bool? result = await _userService.ChangeUserCredentialsAsync(
                 currentUserId, request);
 
             if (result == null)
@@ -247,7 +240,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var data = await new Business_Layer.clsNotifications(_config, _fileStorage).GetNavbarStateAsync(currentUserId);
+            var data = await _notificationsService.GetNavbarStateAsync(currentUserId);
             if (data == null)
                 return NotFound("user is not found");
 

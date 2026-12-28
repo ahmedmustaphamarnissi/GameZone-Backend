@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,7 +12,7 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class PurshasedGamesData : BaseData
+public class PurshasedGamesData : BaseData, IPurshasedGamesData
 {
     public PurshasedGamesData(IConfiguration config) : base(config)
     {

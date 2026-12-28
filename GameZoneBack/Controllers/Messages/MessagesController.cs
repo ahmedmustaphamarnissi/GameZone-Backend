@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Data_Access_Layer;
+using Business_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -13,13 +13,15 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class MessagesController : ControllerBase
     {
-        private readonly IConfiguration _config;
-        private readonly IFileStorageService _fileStorage;
+        private readonly IMessagesService _messagesService;
+        private readonly IFriendRequestsService _friendRequestsService;
 
-        public MessagesController(IConfiguration config, IFileStorageService fileStorage)
+        public MessagesController(
+            IMessagesService messagesService,
+            IFriendRequestsService friendRequestsService)
         {
-            _config = config;
-            _fileStorage = fileStorage;
+            _messagesService = messagesService;
+            _friendRequestsService = friendRequestsService;
         }
 
         [HttpGet]
@@ -34,7 +36,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var data = await new Business_Layer.clsMessages(_config, _fileStorage).GetMessagesAsync(currentUserId, pageNumber);
+            var data = await _messagesService.GetMessagesAsync(currentUserId, pageNumber);
             return Ok(data);
         }
 
@@ -54,7 +56,7 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var data = await new Business_Layer.clsMessages(_config, _fileStorage)
+            var data = await _messagesService
                 .GetMessagesAsync(currentUserId, userId, pageNumber);
 
             return Ok(data);
@@ -75,11 +77,11 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var checkForFriendship = await new Business_Layer.clsFriendRequests(_config).CheckIfIdFromFriendsList(currentUserId, userId);
+            var checkForFriendship = await _friendRequestsService.CheckIfIdFromFriendsList(currentUserId, userId);
             if (!checkForFriendship)
                 return BadRequest("You are not friends with this user.");
 
-            var data = await new Business_Layer.clsMessages(_config, _fileStorage)
+            var data = await _messagesService
                 .ReadUserMessages(currentUserId, userId);
             if (data == false)
                 return StatusCode(
@@ -111,11 +113,11 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var checkForMessage = await new Business_Layer.clsMessages(_config, _fileStorage).CeckIfTheUserIsTheSender(currentUserId, removeMessageDto.messageId);
+            var checkForMessage = await _messagesService.CeckIfTheUserIsTheSender(currentUserId, removeMessageDto.messageId);
             if (!checkForMessage)
                 return Forbid("You are not the owner of this message.");
 
-            var data = await new Business_Layer.clsMessages(_config, _fileStorage)
+            var data = await _messagesService
                 .RemoveUserMessageAsync(removeMessageDto);
             if (data == null)
                 return NotFound("Message not found.");
@@ -139,11 +141,11 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var checkForFriendship = await new Business_Layer.clsFriendRequests(_config).CheckIfIdFromFriendsList(currentUserId, sendMessageDto.receiverId);
+            var checkForFriendship = await _friendRequestsService.CheckIfIdFromFriendsList(currentUserId, sendMessageDto.receiverId);
             if (!checkForFriendship)
                 return BadRequest("You are not friends with this user.");
 
-            var data = await new Business_Layer.clsMessages(_config, _fileStorage)
+            var data = await _messagesService
                 .SendMessageAsync(currentUserId, sendMessageDto);
             if (data == false)
                 return StatusCode(

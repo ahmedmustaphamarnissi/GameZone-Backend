@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,7 +19,6 @@ public class clsPerson : IPersonService
     {
         _personData = personData;
     }
-    public clsPerson(IConfiguration config) : this(new PersonData(config)) { }
     async public Task<Person?> GetPersonByEmailAsync(string Email)
     {
         var person = await _personData.GetPersonByEmailAsync(Email);

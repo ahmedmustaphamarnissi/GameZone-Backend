@@ -1,4 +1,6 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
+using Business_Layer;
+using Data_Access_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,11 +14,24 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class filtrationController : ControllerBase
     {
-        private readonly IConfiguration _config;
+        private readonly ICategoriesService _categoriesService;
+        private readonly IGamesService _gamesService;
+        private readonly ICompaniesService _companiesService;
+        private readonly IUserService _userService;
+        private readonly IWishlistService _wishlistService;
 
-        public filtrationController(IConfiguration config)
+        public filtrationController(
+            ICategoriesService categoriesService,
+            IGamesService gamesService,
+            ICompaniesService companiesService,
+            IUserService userService,
+            IWishlistService wishlistService)
         {
-            _config = config;
+            _categoriesService = categoriesService;
+            _gamesService = gamesService;
+            _companiesService = companiesService;
+            _userService = userService;
+            _wishlistService = wishlistService;
         }
 
         [HttpGet("category/{Id}")]
@@ -29,11 +44,11 @@ namespace GameZoneBack.Controllers
         {
             if (Id <= 0)
                 return BadRequest("Id must be valid");
-            var check = await new Business_Layer.clsCategories(_config).CheckIfCategorieExist(Id);
+            var check = await _categoriesService.CheckIfCategorieExist(Id);
             if (check == false)
                 return NotFound("not found a categorie with this id");
 
-            var data = await new Business_Layer.clsGames(_config).GetGamesByCategoryFiltrations(Id);
+            var data = await _gamesService.GetGamesByCategoryFiltrations(Id);
             return Ok(data);
         }
 
@@ -48,11 +63,11 @@ namespace GameZoneBack.Controllers
         {
             if (Id <= 0)
                 return BadRequest("Id must be valid");
-            var check = await new Business_Layer.clsCompanies(_config).CheckIfCompanyExist(Id);
+            var check = await _companiesService.CheckIfCompanyExist(Id);
             if (check == false)
                 return NotFound("not found a publisher with this id");
 
-            var data = await new Business_Layer.clsGames(_config).GetGamesByPublisherFiltrations(Id);
+            var data = await _gamesService.GetGamesByPublisherFiltrations(Id);
             return Ok(data);
         }
 
@@ -67,7 +82,7 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> GetGamesBySectionFiltrations(UserStoreSectionType SectionType)
         {
             int? userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var data = await new Business_Layer.clsGames(_config).GetGamesBySectionFiltrations(SectionType, userId);
+            var data = await _gamesService.GetGamesBySectionFiltrations(SectionType, userId);
             return Ok(data);
         }
 
@@ -84,11 +99,11 @@ namespace GameZoneBack.Controllers
 
 
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? 0);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? 0);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var data = await new Business_Layer.clsWishlist(_config).GetWishListGamesFiltrations(currentUserId);
+            var data = await _wishlistService.GetWishListGamesFiltrations(currentUserId);
             return Ok(data);
         }
     }

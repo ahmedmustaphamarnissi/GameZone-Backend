@@ -1,6 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Net;
 using System.Security.Claims;
+using Business_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -13,11 +14,24 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class PurshasedGamesController : ControllerBase
     {
-        private readonly IConfiguration _config;
+        private readonly IUserService _userService;
+        private readonly IPurshasedGamesService _purchasedGamesService;
+        private readonly IPaymentMethodsService _paymentMethodsService;
+        private readonly IFriendRequestsService _friendRequestsService;
+        private readonly IEmailService _emailService;
 
-        public PurshasedGamesController(IConfiguration config)
+        public PurshasedGamesController(
+            IUserService userService,
+            IPurshasedGamesService purchasedGamesService,
+            IPaymentMethodsService paymentMethodsService,
+            IFriendRequestsService friendRequestsService,
+            IEmailService emailService)
         {
-            _config = config;
+            _userService = userService;
+            _purchasedGamesService = purchasedGamesService;
+            _paymentMethodsService = paymentMethodsService;
+            _friendRequestsService = friendRequestsService;
+            _emailService = emailService;
         }
 
         [HttpGet]
@@ -37,11 +51,11 @@ namespace GameZoneBack.Controllers
                 throw new NotImplementedException("admin layout is not implemented yet");
 
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsPurshasedGames(_config).GetPurchasedGames(currentUserId);
+            var Data = await _purchasedGamesService.GetPurchasedGames(currentUserId);
             if (Data == null)
                 return BadRequest("Purchased games not found");
             return Ok(Data);
@@ -57,14 +71,14 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> GetPurshasedGameDetails(int id)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
-            var checkForGame = await new Business_Layer.clsPurshasedGames(_config).IsGamePurshased(id, currentUserId ?? -1);
+            var checkForGame = await _purchasedGamesService.IsGamePurshased(id, currentUserId ?? -1);
             if (checkForGame == false)
                 return NotFound("not found a purshased game with this id");
 
-            var Data = await new Business_Layer.clsPurshasedGames(_config).GetPurchasedGameDetailsAsync(id, currentUserId);
+            var Data = await _purchasedGamesService.GetPurchasedGameDetailsAsync(id, currentUserId);
             if (Data == null)
                 return BadRequest("Purchased game details not found");
             return Ok(Data);
@@ -89,11 +103,11 @@ namespace GameZoneBack.Controllers
                 throw new NotImplementedException("admin layout is not implemented yet");
 
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsPurshasedGames(_config).GetPurshasedHistoryAsync(request, currentUserId);
+            var Data = await _purchasedGamesService.GetPurshasedHistoryAsync(request, currentUserId);
             if (Data == null)
                 return BadRequest("Purchased games history is not found");
             return Ok(Data);
@@ -109,12 +123,12 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> AddFavoriteGame(int GameId)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            bool checkIfGamePurchased = await new Business_Layer.clsPurshasedGames(_config).
+            bool checkIfGamePurchased = await _purchasedGamesService.
                 IsGamePurshased(GameId, currentUserId ?? -1);
 
             if (!checkIfGamePurchased)
                 return NotFound("this game is not in your purshased List");
-            var Data = await new Business_Layer.clsPurshasedGames(_config).
+            var Data = await _purchasedGamesService.
                 PerformActionOnFavoriteGame(currentUserId ?? -1, GameId, true);
             if (!Data)
                 return BadRequest("adding game to favorite list is failed");
@@ -131,12 +145,12 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> RemoveFavoriteGame(int GameId)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            bool checkIfGamePurchased = await new Business_Layer.clsPurshasedGames(_config).
+            bool checkIfGamePurchased = await _purchasedGamesService.
                 IsGamePurshased(GameId, currentUserId ?? -1);
 
             if (!checkIfGamePurchased)
                 return NotFound("this game is not in your purshased List");
-            var Data = await new Business_Layer.clsPurshasedGames(_config).
+            var Data = await _purchasedGamesService.
                 PerformActionOnFavoriteGame(currentUserId ?? -1, GameId, false);
             if (!Data)
                 return BadRequest("removing game to favorite list is failed");
@@ -159,27 +173,21 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var purchasedGamesBusiness =
-                new Business_Layer.clsPurshasedGames(_config);
-
-            var paymentMethodsBusiness =
-                new Business_Layer.clsPaymentMethods(_config);
-
             // Check if the user already owns the game
-            bool checkIfGamePurchased = await purchasedGamesBusiness
+            bool checkIfGamePurchased = await _purchasedGamesService
                 .IsGamePurshased(request.gameId, currentUserId);
 
             if (checkIfGamePurchased)
                 return Conflict("This game is already in your purchased list.");
 
             // Check if the card already exists
-            int? cardId = await paymentMethodsBusiness
+            int? cardId = await _paymentMethodsService
                 .CheckIfCardExist(request);
 
             // Create the card only if it doesn't exist
             if (!cardId.HasValue)
             {
-                cardId = await paymentMethodsBusiness
+                cardId = await _paymentMethodsService
                     .CreateNewPaymentMethod(currentUserId, request);
 
                 if (!cardId.HasValue)
@@ -187,7 +195,7 @@ namespace GameZoneBack.Controllers
             }
 
             // Complete the purchase
-            bool? result = await purchasedGamesBusiness
+            bool? result = await _purchasedGamesService
                 .PurchaseAGameAsync(
                     currentUserId,
                     request.gameId,
@@ -205,7 +213,7 @@ namespace GameZoneBack.Controllers
                 );
             }
 
-            var user = await purchasedGamesBusiness
+            var user = await _purchasedGamesService
                 .GetUserPurchaseCredentials(currentUserId, request.gameId);
 
             if (user == null)
@@ -216,8 +224,6 @@ namespace GameZoneBack.Controllers
                 });
             }
 
-            var emailService = new Business_Layer.clsEmailService(_config);
-
             var userName = WebUtility.HtmlEncode(user.UserName);
             var gameName = WebUtility.HtmlEncode(user.GameName);
 
@@ -225,7 +231,7 @@ namespace GameZoneBack.Controllers
                 ? "Free"
                 : $"${user.PurchasePrice:F2}";
 
-            bool emailSent = await emailService.SendEmailAsync(
+            bool emailSent = await _emailService.SendEmailAsync(
                 user.Email,
                 $"Your GameZone order: {user.GameName}",
                 $"""
@@ -297,33 +303,27 @@ namespace GameZoneBack.Controllers
             if (!int.TryParse(userIdClaim, out int currentUserId))
                 return Unauthorized();
 
-            var purchasedGamesBusiness =
-                new Business_Layer.clsPurshasedGames(_config);
-
-            var paymentMethodsBusiness =
-                new Business_Layer.clsPaymentMethods(_config);
-
-            bool checkForFriendShip = await new Business_Layer.clsFriendRequests(_config)
+            bool checkForFriendShip = await _friendRequestsService
                 .CheckIfIdFromFriendsList(currentUserId, receverId);
 
             if (!checkForFriendShip)
                 return BadRequest("this user is not in your friend list");
 
             // Check if the user already owns the game
-            bool checkIfGamePurchased = await purchasedGamesBusiness
+            bool checkIfGamePurchased = await _purchasedGamesService
                 .IsGamePurshased(request.gameId, receverId);
 
             if (checkIfGamePurchased)
                 return Conflict("your friend have already this game in his purchased list.");
 
             // Check if the card already exists
-            int? cardId = await paymentMethodsBusiness
+            int? cardId = await _paymentMethodsService
                 .CheckIfCardExist(request);
 
             // Create the card only if it doesn't exist
             if (!cardId.HasValue)
             {
-                cardId = await paymentMethodsBusiness
+                cardId = await _paymentMethodsService
                     .CreateNewPaymentMethod(currentUserId, request);
 
                 if (!cardId.HasValue)
@@ -331,7 +331,7 @@ namespace GameZoneBack.Controllers
             }
 
             // Complete the purchase
-            bool? result = await purchasedGamesBusiness
+            bool? result = await _purchasedGamesService
                 .PurchaseAGameAsync(
                     receverId,
                     request.gameId,
@@ -350,7 +350,7 @@ namespace GameZoneBack.Controllers
                 );
             }
 
-            var user = await purchasedGamesBusiness
+            var user = await _purchasedGamesService
                 .GetUserPurchaseCredentials(receverId, request.gameId);
 
             if (user == null)
@@ -361,12 +361,10 @@ namespace GameZoneBack.Controllers
                 });
             }
 
-            var emailService = new Business_Layer.clsEmailService(_config);
-
             var userName = WebUtility.HtmlEncode(user.UserName);
             var gameName = WebUtility.HtmlEncode(user.GameName);
 
-            bool emailSent = await emailService.SendEmailAsync(
+            bool emailSent = await _emailService.SendEmailAsync(
                 user.Email,
                 $"A friend sent you a gift on GameZone: {user.GameName}",
                 $"""

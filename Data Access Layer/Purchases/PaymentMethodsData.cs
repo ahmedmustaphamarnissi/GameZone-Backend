@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.WebSockets;
@@ -12,7 +12,7 @@ using Models.DTO;
 
 namespace Data_Access_Layer;
 
-public class PaymentMethodsData : BaseData
+public class PaymentMethodsData : BaseData, IPaymentMethodsData
 {
     public PaymentMethodsData(IConfiguration config) : base(config) { }
 

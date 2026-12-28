@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Data_Access_Layer;
 using GameZoneBack.Models;
 using Microsoft.Extensions.Configuration;
 using Models.Data.enums;
@@ -10,32 +11,43 @@ using Models.DTO;
 
 namespace Business_Layer;
 
-public class clsPurshasedGames : BaseService
+public class clsPurshasedGames : IPurshasedGamesService
 {
-    public clsPurshasedGames(IConfiguration config) : base(config) { }
+    private readonly IPurshasedGamesData _purshasedGamesData;
+    private readonly IGamesData _gamesData;
+    private readonly INotificationsData _notificationsData;
+
+    public clsPurshasedGames(
+        IPurshasedGamesData purshasedGamesData,
+        IGamesData gamesData,
+        INotificationsData notificationsData)
+    {
+        _purshasedGamesData = purshasedGamesData;
+        _gamesData = gamesData;
+        _notificationsData = notificationsData;
+    }
 
     public async Task<bool> IsGamePurshased(int GameId, int UserId)
     {
-        var Data = new Data_Access_Layer.PurshasedGamesData(_config);
-        return await Data.IsGamePurshased(GameId, UserId);
+        return await _purshasedGamesData.IsGamePurshased(GameId, UserId);
     }
     public async Task<List<LibraryGameItemDTO>?> GetPurchasedGames(int? userId)
     {
-        var Data = await new Data_Access_Layer.PurshasedGamesData(_config).GetPurchasedGames(userId);
+        var Data = await _purshasedGamesData.GetPurchasedGames(userId);
         if (Data == null)
             throw new ArgumentException("Purchased games not found");
         return Data;
     }
     public async Task<GameInLibraryDetails?> GetPurchasedGameDetailsAsync(int gameId, int? userId)
     {
-        var Data = await new Data_Access_Layer.PurshasedGamesData(_config).GetPurchasedGameDetails(gameId, userId);
+        var Data = await _purshasedGamesData.GetPurchasedGameDetails(gameId, userId);
         if (Data == null)
             throw new ArgumentException("Purchased game details not found");
         return Data;
     }
     public async Task<PurshasedHistoryDTO?> GetPurshasedHistoryAsync(PurshasedHistoryRequest request, int? userId)
     {
-        var Data = await new Data_Access_Layer.PurshasedGamesData(_config).GetPurshasedHistoryAsync(request, userId);
+        var Data = await _purshasedGamesData.GetPurshasedHistoryAsync(request, userId);
         if (Data == null)
             throw new ArgumentException("Purchased games history is not found");
         return Data;
@@ -43,25 +55,24 @@ public class clsPurshasedGames : BaseService
 
     public async Task<bool> PerformActionOnFavoriteGame(int userId, int GameId, bool IsToFavorite)
     {
-        return await new Data_Access_Layer.PurshasedGamesData(_config).PerformActionOnFavoriteGame(userId, GameId, IsToFavorite);
+        return await _purshasedGamesData.PerformActionOnFavoriteGame(userId, GameId, IsToFavorite);
     }
 
     public async Task<bool?> PurchaseAGameAsync(int userId, int GameId, int paymentId, bool isGift = false)
     {
-        var res = await new Data_Access_Layer.PurshasedGamesData(_config).
-            PurchaseAGameAsync(userId, GameId, paymentId);
+        var res = await _purshasedGamesData.PurchaseAGameAsync(userId, GameId, paymentId);
         if (res == true)
         {
-            string? gameName = await new Data_Access_Layer.GamesData(_config).GetGameNameAsync(GameId); // fetch for the notification body
+            string? gameName = await _gamesData.GetGameNameAsync(GameId);
 
             if (isGift)
             {
-                await new Data_Access_Layer.NotificationsData(_config)
+                await _notificationsData
                     .NotificateUserAsync(userId, enNotificationType.GameGift, gameName ?? "game");
             }
             else
             {
-                await new Data_Access_Layer.NotificationsData(_config)
+                await _notificationsData
                     .NotificateUserAsync(userId, enNotificationType.PurchaseSuccessful, gameName ?? "game");
             }
         }
@@ -69,7 +80,6 @@ public class clsPurshasedGames : BaseService
     }
     public async Task<PurchaseCredentials?> GetUserPurchaseCredentials(int userId, int gameId)
     {
-        return await new Data_Access_Layer.PurshasedGamesData(_config)
-            .GetUserPurchaseCredentials(userId, gameId);
+        return await _purshasedGamesData.GetUserPurchaseCredentials(userId, gameId);
     }
 }

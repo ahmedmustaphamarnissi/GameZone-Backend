@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
+using Business_Layer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,11 +13,21 @@ namespace GameZoneBack.Controllers
     [Authorize]
     public class WishlistController : ControllerBase
     {
-        private readonly IConfiguration _config;
+        private readonly IWishlistService _wishlistService;
+        private readonly IGamesService _gamesService;
+        private readonly IUserService _userService;
+        private readonly IPurshasedGamesService _purchasedGamesService;
 
-        public WishlistController(IConfiguration config)
+        public WishlistController(
+            IWishlistService wishlistService,
+            IGamesService gamesService,
+            IUserService userService,
+            IPurshasedGamesService purchasedGamesService)
         {
-            _config = config;
+            _wishlistService = wishlistService;
+            _gamesService = gamesService;
+            _userService = userService;
+            _purchasedGamesService = purchasedGamesService;
         }
 
         [HttpPost("Add")]
@@ -30,25 +41,25 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> AddGameToWishlist(int gameId, int userId)
         {
 
-            var checkForGame = await new Business_Layer.clsGames(_config).CheckIfGameExist(gameId);
+            var checkForGame = await _gamesService.CheckIfGameExist(gameId);
             if (checkForGame == false)
                 return NotFound("not found a game with this id");
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(userId);
+            var checkForUser = await _userService.CheckIfUserExist(userId);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (currentUserId != userId)
                 return StatusCode(StatusCodes.Status403Forbidden, "You can't control another user's account wishlist.");
 
-            var IsGamePurshased = await new Business_Layer.clsPurshasedGames(_config).IsGamePurshased(gameId, userId);
+            var IsGamePurshased = await _purchasedGamesService.IsGamePurshased(gameId, userId);
 
             if (IsGamePurshased == false)
             {
 
-                var CheckIfGameInWishlist = await new Business_Layer.clsWishlist(_config).IsGameInWishList(gameId, userId);
+                var CheckIfGameInWishlist = await _wishlistService.IsGameInWishList(gameId, userId);
                 if (CheckIfGameInWishlist == false)
                 {
-                    var res = await new Business_Layer.clsWishlist(_config).AddGameToWishList(gameId, userId);
+                    var res = await _wishlistService.AddGameToWishList(gameId, userId);
                     if (res == false)
                         return BadRequest("this game is not added to the wishlist");
                     return Ok();
@@ -75,20 +86,20 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> RemoveGameFromWishlist(int gameId, int userId)
         {
 
-            var checkForGame = await new Business_Layer.clsGames(_config).CheckIfGameExist(gameId);
+            var checkForGame = await _gamesService.CheckIfGameExist(gameId);
             if (checkForGame == false)
                 return NotFound("not found a game with this id");
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(userId);
+            var checkForUser = await _userService.CheckIfUserExist(userId);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (currentUserId != userId)
                 return StatusCode(StatusCodes.Status403Forbidden, "You can't control another user's account wishlist.");
 
-            var CheckIfGameInWishlist = await new Business_Layer.clsWishlist(_config).IsGameInWishList(gameId, userId);
+            var CheckIfGameInWishlist = await _wishlistService.IsGameInWishList(gameId, userId);
             if (CheckIfGameInWishlist == true)
             {
-                var res = await new Business_Layer.clsWishlist(_config).RemoveGameFromWishList(gameId, userId);
+                var res = await _wishlistService.RemoveGameFromWishList(gameId, userId);
                 if (res == false)
                     return BadRequest("this game is not removed from the wishlist");
                 return Ok();
@@ -111,11 +122,11 @@ namespace GameZoneBack.Controllers
         public async Task<IActionResult> GetWishListGames([FromQuery] WishListRequest request)
         {
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsWishlist(_config).GetWishListGamesAsync(request, currentUserId);
+            var Data = await _wishlistService.GetWishListGamesAsync(request, currentUserId);
             if (Data == null)
                 return BadRequest("Wishlist is not found");
             return Ok(Data);
@@ -136,11 +147,11 @@ namespace GameZoneBack.Controllers
                 return BadRequest("page size and page number must be > 0");
 
             int? currentUserId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var checkForUser = await new Business_Layer.clsUser(_config).CheckIfUserExist(currentUserId ?? -1);
+            var checkForUser = await _userService.CheckIfUserExist(currentUserId ?? -1);
             if (checkForUser == false)
                 return NotFound("not found a user with this id");
 
-            var Data = await new Business_Layer.clsWishlist(_config).GetWishListGamesBySearchAsync(request, currentUserId);
+            var Data = await _wishlistService.GetWishListGamesBySearchAsync(request, currentUserId);
             if (Data == null)
                 return BadRequest("Wishlist games with this search text are not found");
             return Ok(Data);

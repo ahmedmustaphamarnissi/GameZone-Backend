@@ -11,7 +11,7 @@ using GameZoneBack.Models;
 
 namespace Data_Access_Layer; 
 
-public class MessagesData : BaseData
+public class MessagesData : BaseData, IMessagesData
 {
     public MessagesData(IConfiguration config, IFileStorageService? fileStorage = null) : base(config, fileStorage)
     {

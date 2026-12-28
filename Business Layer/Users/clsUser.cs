@@ -21,8 +21,6 @@ namespace Business_Layer
         {
             _userData = userData;
         }
-        public clsUser(IConfiguration config, IFileStorageService? fileStorage = null)
-            : this(new UserData(config, fileStorage)) { }
 
         public async Task<User?> GetUserByUserNameAsync(string username)
         {

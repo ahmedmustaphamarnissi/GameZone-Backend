@@ -18,10 +18,6 @@ public class clsFeature : IFeatureService
         _featureData = featureData;
     }
 
-    public clsFeature(IConfiguration config) : this(new FeatureData(config))
-    {
-    }
-
     public async Task<List<FeatureDTO>?> GetAllFeaturesAsync()
     {
         var data = await _featureData.GetAllFeaturesAsync();
